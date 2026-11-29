@@ -789,6 +789,10 @@ Because of this:
 - If you are running it in Gazebo with the TurtleBot3, note that the default world (flat floor, grey walls) lacks texture — which is why the camera often “sees nothing useful.”
 
 
+## Levels of autonomy
+
+- [Levels of autonomy](images/autonomy_levels.png)
+
 
 ## Cleaning robots using SLAM in India
 
