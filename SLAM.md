@@ -76,6 +76,13 @@
 - [🎮 💡 🛠️ interactive demo please 🙏 play around 🏟](Braitenberg_vehicle_lab.html)
 
 
+## 🤔❓ Question
+
+- 🤔❓How do you design an autonomous rover for Mars?
+
+- Discuss
+
+
 ## SLAM
 
 - Simultaneous Localization and Mapping (SLAM)
