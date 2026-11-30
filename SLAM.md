@@ -65,6 +65,16 @@
 
 - Braitenberg vehicles and reactive controllers
 
+- _Concept_ 🧩 🚀💡🔑🔐  remember from last class how differential steering works
+
+![image](images/differential_steering_trolley.png)
+
+- _Concept_ 🧩 🚀💡🔑🔐  depending on how you wire or cross-wire the sensors to the wheels, you can get different behaviour!
+
+![image](images/braitenberg_coward_vs_aggressor.png)
+
+- [🎮 💡 🛠️ interactive demo please 🙏 play around 🏟](Braitenberg_vehicle_lab.html)
+
 
 ## SLAM
 

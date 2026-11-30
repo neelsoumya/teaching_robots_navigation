@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Braitenberg vehicle lab</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#f3f5f1;--panel:#fff;--ink:#1c2a29;--mute:#5d6d6b;--line:#d5ddd8;--grid:#e4e9e4;--sense:#1f7a8c;--light:#e59a00;--wire:#c2410c;--body:#2c3e3c;--ok:#1f7a8c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101716;--panel:#18211f;--ink:#e6efec;--mute:#93a5a1;--line:#2c3a37;--grid:#1d2826;--sense:#4fc3d9;--light:#ffbf3c;--wire:#ff8a4c;--body:#b9cdc9}}
+:root[data-theme="dark"]{--bg:#101716;--panel:#18211f;--ink:#e6efec;--mute:#93a5a1;--line:#2c3a37;--grid:#1d2826;--sense:#4fc3d9;--light:#ffbf3c;--wire:#ff8a4c;--body:#b9cdc9}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.1;margin:0 0 6px;font-weight:800;letter-spacing:-.02em}
+.lede{color:var(--mute);margin:0 0 18px;max-width:62ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+canvas{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);touch-action:none;cursor:grab;background:var(--bg)}
+h2{font-size:15px;margin:0 0 8px;font-weight:600}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+button{font:inherit;font-size:14px;padding:7px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--sense)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--sense);outline-offset:2px}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg{display:flex;gap:6px;margin-bottom:10px}.seg button{flex:1}
+label{display:flex;justify-content:space-between;font-size:14px;margin-top:8px}
+label b{font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--sense)}
+svg#wires{width:100%;height:auto;display:block;margin:4px 0 8px}
+.read{font-size:14px;color:var(--mute);margin:6px 0 0;font-variant-numeric:tabular-nums}
+.verdict{font-size:14px;margin:10px 0 0;padding:8px 10px;border-left:3px solid var(--wire);background:var(--bg)}
+.try{margin:18px 0 0;padding-left:18px;color:var(--mute);font-size:15px;max-width:80ch}
+.row{display:flex;gap:6px;margin-top:12px}.row button{flex:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Braitenberg vehicle lab</h1>
+<p class="lede">Two light sensors, two motors, no computer. Change how the sensors are wired to the wheels and watch the robot’s behaviour change. Drag the light or the robot to move them.</p>
+<div class="grid">
+<div>
+<canvas id="c" width="800" height="500" aria-label="Simulation arena: a two-wheeled robot and a light source"></canvas>
+<ol class="try">
+<li>Start with <em>Aggressor</em>. Put the light ahead and to one side: why does it swing round and charge? Now put it directly behind. Why does it ignore the light, and what does widening the sensor field of view change?</li>
+<li>Switch wiring to <em>straight</em> while keeping excitatory. What changes, and why?</li>
+<li>With <em>Lover</em>, raise the gain. How does the stopping distance change?</li>
+<li>Reduce the sensor spread to 15°. Why does steering get weaker?</li>
+</ol>
+</div>
+<div class="panel">
+<h2>Presets</h2>
+<div class="presets" id="presets"></div>
+<h2>Wiring</h2>
+<div class="seg" id="wiring"><button data-v="0">Straight</button><button data-v="1">Crossed</button></div>
+<h2>Sensor to motor effect</h2>
+<div class="seg" id="sign"><button data-v="1">Excitatory (+)</button><button data-v="-1">Inhibitory (−)</button></div>
+<svg id="wires" viewBox="0 0 200 130" role="img" aria-label="Wiring diagram">
+<circle cx="45" cy="18" r="11" fill="none" stroke="var(--sense)" stroke-width="2"/>
+<circle cx="155" cy="18" r="11" fill="none" stroke="var(--sense)" stroke-width="2"/>
+<rect x="31" y="102" width="28" height="22" rx="4" fill="var(--body)"/>
+<rect x="141" y="102" width="28" height="22" rx="4" fill="var(--body)"/>
+<path id="w1" fill="none" stroke="var(--wire)" stroke-linecap="round"/>
+<path id="w2" fill="none" stroke="var(--wire)" stroke-linecap="round"/>
+<g fill="var(--mute)" font-size="10" text-anchor="middle"><text x="45" y="45">left eye</text><text x="155" y="45">right eye</text><text x="45" y="98">left wheel</text><text x="155" y="98">right wheel</text></g>
+</svg>
+<label>Gain <b id="gv"></b></label><input id="gain" type="range" min="0.5" max="8" step="0.1" value="4" aria-label="Gain">
+<label>Idle speed (excitatory) <b id="bv"></b></label><input id="bias" type="range" min="0" max="0.8" step="0.05" value="0.25" aria-label="Idle speed">
+<label>Sensor spread <b id="av"></b></label><input id="ang" type="range" min="10" max="80" step="1" value="40" aria-label="Sensor spread">
+<label>Sensor field of view <b id="vv"></b></label><input id="view" type="range" min="0" max="1" step="0.05" value="0.1" aria-label="Sensor field of view">
+<p class="read" id="read"></p>
+<p class="verdict" id="verdict"></p>
+<div class="row"><button id="pause">Pause</button><button id="reset">Reset robot</button><button id="clear">Clear trail</button></div>
+</div>
+</div>
+</main>
+<script>
+(function(){
+var cv=document.getElementById('c'),ctx=cv.getContext('2d'),W=800,H=500;
+var R={x:140,y:380,th:-0.5},L={x:620,y:140},trail=[],paused=false;
+var P={cross:1,sign:1,gain:4,bias:0.25,ang:40,view:0.1},V=75,WB=30,D=70;
+var sL=0,sR=0,vL=0,vR=0;
+var presets=[["Coward",0,1,"Uncrossed and excitatory: the eye nearer the light drives the wheel on its own side harder, so the robot turns away and flees."],["Aggressor",1,1,"Crossed and excitatory: the eye nearer the light drives the opposite wheel harder, so the robot turns towards the light and speeds up as it closes in."],["Lover",0,-1,"Uncrossed and inhibitory: it turns towards the light, then slows to a stop in front of it as the signal grows."],["Explorer",1,-1,"Crossed and inhibitory: it slows near the light on the side facing it, so it swings away and goes looking elsewhere."]];
+var pb=document.getElementById('presets');
+presets.forEach(function(p,i){var b=document.createElement('button');b.textContent=p[0];b.onclick=function(){P.cross=p[1];P.sign=p[2];sync()};pb.appendChild(b)});
+function seg(id,key,conv){document.getElementById(id).onclick=function(e){var v=e.target.getAttribute('data-v');if(v===null)return;P[key]=conv?conv(v):+v;sync()}}
+seg('wiring','cross');seg('sign','sign');
+['gain','bias','ang','view'].forEach(function(k){document.getElementById(k).oninput=function(e){P[k]=+e.target.value;sync()}});
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+function sync(){
+document.querySelectorAll('#wiring button').forEach(function(b){b.classList.toggle('on',+b.dataset.v===P.cross)});
+document.querySelectorAll('#sign button').forEach(function(b){b.classList.toggle('on',+b.dataset.v===P.sign)});
+[].forEach.call(pb.children,function(b,i){b.classList.toggle('on',presets[i][1]===P.cross&&presets[i][2]===P.sign)});
+document.getElementById('gv').textContent=P.gain.toFixed(1);
+document.getElementById('bv').textContent=P.bias.toFixed(2);
+document.getElementById('av').textContent=P.ang+'°';
+document.getElementById('vv').textContent=P.view<0.25?'narrow':P.view<0.7?'wide':'almost all-round';
+document.getElementById('bias').disabled=P.sign<0;
+var m=presets.filter(function(p){return p[1]===P.cross&&p[2]===P.sign})[0];
+document.getElementById('verdict').textContent=m[0]+'. '+m[3];
+var d=P.sign>0?'':'6 5';
+['w1','w2'].forEach(function(id){document.getElementById(id).setAttribute('stroke-dasharray',d)});
+}
+function sensor(side){
+var a=R.th+side*P.ang*Math.PI/180;
+var sx=R.x+20*Math.cos(a),sy=R.y+20*Math.sin(a);
+var dx=L.x-sx,dy=L.y-sy,d=Math.hypot(dx,dy);
+var da=Math.atan2(dy,dx)-a;var f=Math.max(0,(Math.cos(da)+P.view)/(1+P.view));
+return {x:sx,y:sy,a:a,s:f/(1+(d/D)*(d/D))};
+}
+function step(dt){
+var l=sensor(-1),r=sensor(1);sL=l.s;sR=r.s;
+var a=P.cross?sR:sL,b=P.cross?sL:sR; // a drives left wheel, b drives right wheel
+function mot(s){return V*(P.sign>0?Math.min(1.5,P.bias+P.gain*s):Math.max(0,1-P.gain*s))}
+vL=mot(a);vR=mot(b);
+R.th+=(vL-vR)/WB*dt;
+var v=(vL+vR)/2;R.x+=v*Math.cos(R.th)*dt;R.y+=v*Math.sin(R.th)*dt;
+var wrapped=false;
+if(R.x<0){R.x+=W;wrapped=true}if(R.x>W){R.x-=W;wrapped=true}
+if(R.y<0){R.y+=H;wrapped=true}if(R.y>H){R.y-=H;wrapped=true}
+if(wrapped)trail.push(null);
+trail.push([R.x,R.y]);if(trail.length>1500)trail.shift();
+}
+function draw(){
+var bg=css('--bg'),grid=css('--grid'),sense=css('--sense'),light=css('--light'),body=css('--body'),ink=css('--ink');
+ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ctx.strokeStyle=grid;ctx.lineWidth=1;ctx.beginPath();
+for(var x=0;x<=W;x+=40){ctx.moveTo(x,0);ctx.lineTo(x,H)}for(var y=0;y<=H;y+=40){ctx.moveTo(0,y);ctx.lineTo(W,y)}ctx.stroke();
+var g=ctx.createRadialGradient(L.x,L.y,4,L.x,L.y,170);g.addColorStop(0,light+'aa');g.addColorStop(1,light+'00');
+ctx.fillStyle=g;ctx.beginPath();ctx.arc(L.x,L.y,170,0,7);ctx.fill();
+ctx.fillStyle=light;ctx.beginPath();ctx.arc(L.x,L.y,13,0,7);ctx.fill();
+ctx.strokeStyle=light;ctx.lineWidth=2;
+for(var i=0;i<8;i++){var t=i*Math.PI/4;ctx.beginPath();ctx.moveTo(L.x+19*Math.cos(t),L.y+19*Math.sin(t));ctx.lineTo(L.x+27*Math.cos(t),L.y+27*Math.sin(t));ctx.stroke()}
+ctx.strokeStyle=sense;ctx.lineWidth=2;ctx.lineJoin='round';ctx.beginPath();var pen=false;
+trail.forEach(function(p){if(!p){pen=false;return}if(!pen){ctx.moveTo(p[0],p[1]);pen=true}else ctx.lineTo(p[0],p[1])});ctx.globalAlpha=.55;ctx.stroke();ctx.globalAlpha=1;
+ctx.save();ctx.translate(R.x,R.y);ctx.rotate(R.th);
+ctx.fillStyle=body;ctx.fillRect(-18,-17,10,6);ctx.fillRect(-18,11,10,6);ctx.fillRect(-4,-17,0,0);
+ctx.beginPath();ctx.roundRect?ctx.roundRect(-20,-12,40,24,6):ctx.rect(-20,-12,40,24);ctx.fill();
+ctx.fillStyle=bg;ctx.beginPath();ctx.moveTo(20,0);ctx.lineTo(13,-5);ctx.lineTo(13,5);ctx.closePath();ctx.fill();
+ctx.restore();
+[[-1,sL],[1,sR]].forEach(function(p){var s=sensor(p[0]);
+ctx.strokeStyle=sense;ctx.globalAlpha=.25;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x+36*Math.cos(s.a),s.y+36*Math.sin(s.a));ctx.stroke();ctx.globalAlpha=1;
+ctx.fillStyle=bg;ctx.strokeStyle=sense;ctx.lineWidth=2;ctx.beginPath();ctx.arc(s.x,s.y,6,0,7);ctx.fill();ctx.stroke();
+ctx.fillStyle=sense;ctx.globalAlpha=Math.min(1,p[1]*1.6);ctx.beginPath();ctx.arc(s.x,s.y,6,0,7);ctx.fill();ctx.globalAlpha=1});
+var w=document.getElementById('w1'),w2=document.getElementById('w2');
+var a=Math.min(1,sL*1.8),b=Math.min(1,sR*1.8);
+var xl=P.cross?155:45,xr=P.cross?45:155;
+w.setAttribute('d','M45 29 C45 65 '+xl+' 65 '+xl+' 102');w.setAttribute('stroke-width',(1.5+a*8).toFixed(1));
+w2.setAttribute('d','M155 29 C155 65 '+xr+' 65 '+xr+' 102');w2.setAttribute('stroke-width',(1.5+b*8).toFixed(1));
+document.getElementById('read').textContent='Eyes L '+sL.toFixed(2)+'  R '+sR.toFixed(2)+'   Wheels L '+Math.round(vL)+'  R '+Math.round(vR);
+}
+var last=0;
+function loop(t){var dt=Math.min(0.033,(t-last)/1000||0.016);last=t;if(!paused)step(dt);draw();requestAnimationFrame(loop)}
+function pos(e){var r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+var drag=null;
+cv.addEventListener('pointerdown',function(e){var p=pos(e);var dl=Math.hypot(p.x-L.x,p.y-L.y),dr=Math.hypot(p.x-R.x,p.y-R.y);
+if(Math.min(dl,dr)<45){drag=dl<=dr?L:R;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'}});
+cv.addEventListener('pointermove',function(e){if(!drag)return;var p=pos(e);drag.x=Math.max(0,Math.min(W,p.x));drag.y=Math.max(0,Math.min(H,p.y));if(drag===R)trail.push(null)});
+function up(){drag=null;cv.style.cursor='grab'}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+document.getElementById('pause').onclick=function(){paused=!paused;this.textContent=paused?'Resume':'Pause'};
+document.getElementById('reset').onclick=function(){R.x=140;R.y=380;R.th=-0.5;trail=[]};
+document.getElementById('clear').onclick=function(){trail=[]};
+sync();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
