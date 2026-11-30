@@ -75,6 +75,10 @@
 
 - [🎮 💡 🛠️ interactive demo please 🙏 play around 🏟](Braitenberg_vehicle_lab.html)
 
+- QR code below
+
+![image](images/braitenberg_lab_qr.png)
+
 
 
 ## SLAM
