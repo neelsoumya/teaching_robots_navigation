@@ -342,7 +342,9 @@ Image credit: Recreated using Google Gemini based on an image by Dr John Oyekan
 
 - over time you will get a better estimate of pose
 
-- [💡 🛠️ animation](https://commons.wikimedia.org/w/index.php?curid=61937242)
+- 💡 🛠️ animation
+
+- ![💡 🛠️ animation](https://commons.wikimedia.org/w/index.php?curid=61937242)
 
 ![image](images/particle_filter_explained_simply.jpeg)
 
