@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="980" viewBox="0 0 1000 980">
+<rect width="1000" height="980" fill="#f8fafc"/><g font-family="Arial" text-anchor="middle" fill="#172033">
+<text x="500" y="48" font-size="32" font-weight="bold">Hybrid Mars rover navigation architecture</text>
+</g>
+<g font-family="Arial" text-anchor="middle" font-size="23" fill="#172033" stroke="#31506b" stroke-width="3">
+<rect x="190" y="85" width="620" height="95" rx="18" fill="#dbeafe"/><text x="500" y="125" stroke="none" font-weight="bold">Sensors</text><text x="500" y="155" stroke="none" font-size="19">Stereo cameras · IMU · wheel encoders · LiDAR</text>
+<path d="M500 180 V220" stroke="#31506b" fill="none"/><path d="M488 208 L500 222 L512 208" fill="none"/>
+<rect x="190" y="225" width="620" height="95" rx="18" fill="#e0f2fe"/><text x="500" y="265" stroke="none" font-weight="bold">Perception</text><text x="500" y="295" stroke="none" font-size="19">Obstacle detection · landmark recognition · terrain</text>
+<path d="M500 320 V360" stroke="#31506b" fill="none"/><path d="M488 348 L500 362 L512 348" fill="none"/>
+<rect x="190" y="365" width="620" height="105" rx="18" fill="#ede9fe"/><text x="500" y="405" stroke="none" font-weight="bold">State estimation</text><text x="500" y="438" stroke="none" font-size="19">Odometry + IMU + visual odometry + SLAM</text>
+<path d="M500 470 V510" stroke="#31506b" fill="none"/><path d="M488 498 L500 512 L512 498" fill="none"/>
+<rect x="190" y="515" width="620" height="95" rx="18" fill="#fef3c7"/><text x="500" y="555" stroke="none" font-weight="bold">World model</text><text x="500" y="585" stroke="none" font-size="19">Local/global map · pose · uncertainty</text>
+<path d="M500 610 V650" stroke="#31506b" fill="none"/><path d="M488 638 L500 652 L512 638" fill="none"/>
+<rect x="190" y="655" width="620" height="105" rx="18" fill="#dcfce7"/><text x="500" y="695" stroke="none" font-weight="bold">Decision-making and path planning</text><text x="500" y="728" stroke="none" font-size="19">A* / D* · energy-aware planning · mission priorities</text>
+<path d="M500 760 V800" stroke="#31506b" fill="none"/><path d="M488 788 L500 802 L512 788" fill="none"/>
+<rect x="190" y="805" width="620" height="95" rx="18" fill="#fee2e2"/><text x="500" y="845" stroke="none" font-weight="bold">Motion control</text><text x="500" y="875" stroke="none" font-size="19">Reactive avoidance + wheel/motor control</text>
+<path d="M840 850 C940 850 940 130 815 130" fill="none" stroke="#16803c" stroke-width="4" stroke-dasharray="10 8"/>
+<text x="900" y="490" font-size="18" transform="rotate(90 900 490)" stroke="none" fill="#16803c">feedback from environment</text>
+</g></svg>

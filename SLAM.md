@@ -76,12 +76,6 @@
 - [🎮 💡 🛠️ interactive demo please 🙏 play around 🏟](Braitenberg_vehicle_lab.html)
 
 
-## 🤔❓ Question
-
-- 🤔❓How do you design an autonomous rover for Mars?
-
-- Discuss
-
 
 ## SLAM
 
@@ -169,7 +163,7 @@
 
 - look for a particular direction on compass
 
-- and then look for a landmark
+- and then look for a _landmark_
 
 - _LondonEye_ is a landmark for flights
 
@@ -300,6 +294,16 @@ Image credit: Recreated using Google Gemini based on an image by Dr John Oyekan
 - [All variations of SLAM explained simply](slam_simplified_variations_overview.md)
 
 - [All variations of SLAM (technical detail)](slam_algorithm_variations_technical_breakdown.md)
+
+
+
+## 🤔❓ Question
+
+- 🤔❓How do you design an autonomous rover for Mars?
+
+- Discuss
+
+- [See resources here for material for this exercise](Project_ARES_Mars_Rover_Challenge.md)
 
 
 

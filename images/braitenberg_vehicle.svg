@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="470" viewBox="0 0 1200 470">
+<rect width="1200" height="470" fill="#f8fafc"/>
+<g font-family="Arial" fill="#172033">
+<text x="600" y="45" font-size="30" text-anchor="middle" font-weight="bold">Braitenberg-style reactive obstacle avoidance</text>
+<g transform="translate(300 230)">
+<circle cx="0" cy="0" r="105" fill="#dcecf8" stroke="#245b82" stroke-width="6"/>
+<rect x="-52" y="-45" width="104" height="90" rx="18" fill="#245b82"/>
+<circle cx="-75" cy="-125" r="18" fill="#e59b28"/><circle cx="75" cy="-125" r="18" fill="#e59b28"/>
+<text x="-75" y="-160" text-anchor="middle" font-size="22">Left sensor</text><text x="75" y="-160" text-anchor="middle" font-size="22">Right sensor</text>
+<text x="0" y="8" text-anchor="middle" fill="white" font-size="22">ROVER</text>
+<rect x="-115" y="90" width="38" height="30" fill="#333"/><rect x="77" y="90" width="38" height="30" fill="#333"/>
+<text x="-96" y="155" text-anchor="middle" font-size="20">Left motor</text><text x="96" y="155" text-anchor="middle" font-size="20">Right motor</text>
+</g>
+<g stroke="#c2410c" stroke-width="6" fill="none"><path d="M225 100 C170 25 415 25 395 315" /><path d="M375 100 C430 25 185 25 205 315"/></g>
+<g transform="translate(820 220)">
+<path d="M-120 110 L-70 -50 L0 -95 L70 -50 L120 110Z" fill="#d9d9d9" stroke="#666" stroke-width="5"/>
+<circle cx="0" cy="5" r="25" fill="#8b6048"/><text x="0" y="165" font-size="23" text-anchor="middle">Obstacle</text>
+<path d="M-200 160 Q-130 200 -40 155" stroke="#16803c" stroke-width="7" fill="none"/><path d="M-60 140 L-40 155 L-65 165" stroke="#16803c" stroke-width="7" fill="none"/>
+<text x="0" y="-140" font-size="23" text-anchor="middle">Robot turns away</text>
+</g>
+<text x="600" y="435" text-anchor="middle" font-size="19" fill="#475569">Illustrative wiring only: actual behaviour depends on excitatory/inhibitory and crossed/uncrossed connections.</text>
+</g></svg>

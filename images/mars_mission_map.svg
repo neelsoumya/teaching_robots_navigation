@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="650" viewBox="0 0 1200 650">
+<rect width="1200" height="650" fill="#ead7b3"/>
+<path d="M0 120 Q180 70 340 145 T650 130 T950 110 T1200 160 L1200 0 L0 0Z" fill="#c98e5a" opacity=".45"/>
+<path d="M0 520 Q200 470 420 535 T820 510 T1200 550 L1200 650 L0 650Z" fill="#b9794e" opacity=".35"/>
+<g fill="#8b6048" stroke="#593d31" stroke-width="5">
+<ellipse cx="475" cy="270" rx="155" ry="105"/><ellipse cx="475" cy="270" rx="95" ry="57" fill="#d9b18a"/>
+<path d="M720 170 l45 -42 48 20 24 63 -42 35 -63 -20Z"/>
+<path d="M830 330 l42 -35 50 15 20 55 -40 30 -60 -18Z"/>
+<path d="M280 410 l35 -35 55 12 18 43 -35 28 -60 -14Z"/>
+</g>
+<g fill="#c79b6d" stroke="#8b6048" stroke-width="4">
+<path d="M100 300 q45 -75 100 -8 q-10 75 -85 68Z"/><path d="M1000 180 q50 -60 100 0 q-15 75 -95 55Z"/>
+<path d="M1010 450 q40 -45 85 -4 l-10 52 -70 10Z"/>
+</g>
+<g stroke="#477b45" stroke-width="5" fill="none" stroke-dasharray="12 10">
+<path d="M130 540 Q240 500 320 420 T450 300 T650 250 T900 400 T1060 540"/>
+</g>
+<g font-family="Arial" font-size="25" fill="#27211c" font-weight="bold">
+<text x="65" y="590">Landing / return station</text><text x="395" y="260">Crater</text>
+<text x="710" y="110">Rock landmark A</text><text x="850" y="415">Rock landmark B</text>
+<text x="1000" y="140">Boulder field</text><text x="520" y="590">Scientific target</text>
+</g>
+<g transform="translate(120 520)" fill="#1d5b82" stroke="#123b54" stroke-width="4"><rect x="-22" y="-18" width="44" height="36" rx="8"/><circle cx="-25" cy="-18" r="10"/><circle cx="25" cy="-18" r="10"/><circle cx="-25" cy="18" r="10"/><circle cx="25" cy="18" r="10"/></g>
+<g transform="translate(560 555)" fill="#d7a900" stroke="#765b00" stroke-width="4"><path d="M0 -28 L28 25 L-28 25Z"/></g>
+<text x="40" y="40" font-family="Arial" font-size="23" fill="#4b3325">FICTIONAL TEACHING MAP — not to scale</text>
+</svg>
