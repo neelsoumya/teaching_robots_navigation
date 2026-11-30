@@ -180,7 +180,7 @@ _Concept_ 🧩 🚀  the greater the distance between landmarks, the greater the
 
 - ⚠️ charger could be potential landmark
 
-_Concept_ 🧩 🚀landmark should be static 
+_Concept_ 🧩 🚀 landmark should be static 
 
 - that is why when you buy a vacuum robot and it is mapping: move chairs 🪑 
 
@@ -235,9 +235,9 @@ _Concept_ 🧩 🚀landmark should be static
 
 - waypoint navigation using landmarks
 
-- unique locations, each location must be unique
+- - _Concept_ 🧩 🚀💡🔑🔐 unique locations, each location must be unique
 
-- use QR codes
+- can use QR codes
 
 - if the robot sees landmark 2, then it knows that it is at _x2_, _y2_
 
@@ -295,6 +295,30 @@ Image credit: Recreated using Google Gemini based on an image by Dr John Oyekan
 
 - [All variations of SLAM (technical detail)](slam_algorithm_variations_technical_breakdown.md)
 
+
+
+## 🤔 ❓ imagine you have been asked to design a vacuum robot that will work in an office with glass doors. what problems will you face?
+
+- 🤔 ❓build occupancy map for this
+
+- 🤔 ❓ which sensor would you use? (LIDAR, ultrasound, vision)
+
+- would vision work? might detect some features
+
+- problem with _laser_: can shine through, narrow beam
+
+
+- glass may refract
+
+- with glass room, use _ultrasound_
+
+- ultrasound would work best
+
+- ⚠️ design issues in industry: vacuum robot in glass offices, but office may have glass
+
+- combinations of sensors
+
+- landmarks may look similar
 
 
 ## 🤔❓ Question
