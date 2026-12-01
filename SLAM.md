@@ -449,6 +449,14 @@ Image credit: Recreated using Google Gemini based on an image by Dr John Oyekan
 
 - [🛠️🎮 demo please 🙏 play around](Particle_Filter_Lab.html)
 
+- QR code
+
+![image](images/particle_filter_lab_qr.png)
+
+- try to kidnap the robot!
+
+
+
 ![image](images/particle_filter_explained_simply.jpeg)
 
 - particles generated
