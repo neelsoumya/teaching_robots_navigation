@@ -194,6 +194,7 @@
  
  ![image](images/room_navigation.png)
 
+
 ## How do you fix this? 
 
 - let us go back to early days of flight
@@ -238,34 +239,16 @@ _Concept_ 🧩 🚀 landmark should be static
 
 ![image](images/dead_equations.png)
 
-- can a _ball_ be a landmark?
+- 🤔 ❓ can a _ball_ be a landmark?
 
 - build database of landmarks
 
 - and then use reactive controller to explore and build occupancy map and database of landmarks
 
 
+- assume landmarks have different _colours_ and are _unique_
 
-## Braitenberg vehicles and reactive controllers
-
-- Braitenberg vehicles and reactive controllers
-
-- _Concept_ 🧩 🚀💡🔑🔐  remember from last class how differential steering works
-
-- 🤔 ❓what happens when you have a shopping cart/trolley with the left wheel stuck and the right wheel working (and you push it)?
-
-![image](images/differential_steering_trolley.png)
-
-- _Concept_ 🧩 🚀💡🔑🔐  depending on how you wire or cross-wire the sensors to the wheels, you can get different behaviour!
-
-![image](images/braitenberg_coward_vs_aggressor.png)
-
-- [🎮 💡 🛠️ interactive demo please 🙏 play around 🏟](Braitenberg_vehicle_lab.html)
-
-- QR code below
-
-![image](images/braitenberg_lab_qr.png)
-
+- can use QR codes
 
 
 ## 🤔 ❓ imagine you have been asked to design a vacuum robot that will work in an office with glass doors. what problems will you face?
