@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Particle Filter Lab</title>
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--ink:#1d1f24;--mute:#5d6470;--line:#d9d7cf;--acc:#2358d6;--part:#d9531e;--robot:#12805c;--lm:#7a3fb5;--world:#fbfaf6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161a;--card:#1d2026;--ink:#ecebe6;--mute:#9aa1ad;--line:#343944;--acc:#6e9bff;--part:#ff8a57;--robot:#3fd3a0;--lm:#c49bff;--world:#181b20}}
+:root[data-theme="dark"]{--bg:#14161a;--card:#1d2026;--ink:#ecebe6;--mute:#9aa1ad;--line:#343944;--acc:#6e9bff;--part:#ff8a57;--robot:#3fd3a0;--lm:#c49bff;--world:#181b20}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:4px 0}h2{font-size:15px;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+canvas{width:100%;height:auto;display:block;border-radius:8px;background:var(--world);border:1px solid var(--line);cursor:crosshair;touch-action:manipulation}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.chip{flex:1;min-width:84px;text-align:center;padding:6px 4px;border:1px solid var(--line);border-radius:8px;font-size:13px;color:var(--mute)}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+button:hover{filter:brightness(1.07)}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+label{display:block;font-size:13px;margin:8px 0 0;color:var(--mute)}
+label b{color:var(--ink);float:right;font-weight:600}
+input[type=range]{width:100%}
+.stat{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-top:8px;color:var(--mute)}.stat b{color:var(--ink)}
+.expl{min-height:84px;font-size:14px}
+.key{font-size:12.5px;color:var(--mute);margin-top:8px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}
+ul{margin:6px 0 0;padding-left:18px}li{margin:3px 0}
+</style></head><body><div class="wrap">
+<h1>Particle Filter Lab: robot localisation</h1>
+<p class="sub">A robot knows the map (purple beacons) but not where it is. Hundreds of guesses (“particles”) compete to explain what it senses.</p>
+<div class="grid">
+<div class="card">
+<div class="steps" id="steps"></div>
+<canvas id="cv" width="720" height="480"></canvas>
+<div class="key"><span class="dot" style="background:var(--robot)"></span>true robot (hidden from the filter) <span class="dot" style="background:var(--part);margin-left:8px"></span>particles (bigger = higher weight) <span class="dot" style="background:var(--acc);margin-left:8px"></span>estimate. <b>Click the map</b> to “kidnap” the robot.</div>
+<div class="stat"><span>Position error: <b id="err">–</b></span><span>Effective particles: <b id="neff">–</b></span><span>Step: <b id="stepn">0</b></span></div>
+</div>
+<div>
+<div class="card"><h2 id="ptitle">Ready</h2><div class="expl" id="expl">Press <b>Next phase</b> to walk through one cycle slowly, or <b>Full step</b> / <b>Auto-run</b> to watch the filter converge.</div>
+<div class="row"><button class="p" id="next">Next phase ▸</button><button id="full">Full step</button><button id="auto">▶ Auto-run</button></div>
+<div class="row"><button id="tl">◀ Turn left</button><button id="tf">▲ Forward</button><button id="tr">Turn right ▶</button></div>
+<div class="row"><button id="reset">Scatter particles</button><button id="theme">Toggle theme</button></div></div>
+<div class="card" style="margin-top:14px"><h2>Parameters</h2>
+<label>Particles <b id="vN"></b></label><input type="range" id="N" min="10" max="1500" value="300">
+<label>Motion noise <b id="vM"></b></label><input type="range" id="M" min="0" max="10" step="0.5" value="3">
+<label>Sensor noise σ (px) <b id="vS"></b></label><input type="range" id="S" min="2" max="80" value="25">
+<label>Beacons used <b id="vL"></b></label><input type="range" id="L" min="1" max="4" value="3">
+<label><input type="checkbox" id="rs" checked> Resample each step</label>
+<label><input type="checkbox" id="rings" checked> Show sensor readings (dashed rings)</label>
+<label>Auto-run delay per step <b id="vP"></b></label><input type="range" id="P" min="200" max="3000" step="100" value="1400"></div>
+</div></div>
+<div class="card" style="margin-top:14px"><h2>Experiments for students</h2><ul>
+<li><b>One beacon:</b> set beacons to 1. Particles collapse onto a ring, because one distance can’t fix a 2D position. Add a second beacon and the ring splits to two clusters, then one.</li>
+<li><b>Too few particles:</b> drop to ~15 and kidnap the robot. The filter often cannot recover, because no particle is near the truth.</li>
+<li><b>No resampling:</b> untick it and run. Weights concentrate on a handful of particles and the effective count collapses (particle degeneracy).</li>
+<li><b>Noise trade-off:</b> set sensor noise very low and motion noise high, then reverse. Which does the filter trust more, and why?</li></ul></div>
+</div>
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),W=720,H=480;
+const LM=[[110,90],[620,110],[580,400],[130,390]];
+const $=id=>document.getElementById(id);
+const P=['Move','Predict','Weigh','Resample'];
+const TXT=[
+['1. The robot moves','The <b>true</b> robot (green) executes a command: turn a little, then drive forward. The particles have <i>not</i> moved yet. The filter only knows the command, not the result.'],
+['2. Predict','Every particle applies the <b>same command</b> plus random noise, because real wheels slip. The cloud shifts <i>and spreads out</i>: uncertainty grows when we move.'],
+['3. Weigh (sense)','The robot measures its distance to each beacon (dashed rings). Each particle asks “if I were the robot, how well would my distances match?” Good matches get <b>big weights</b>; bad ones fade.'],
+['4. Resample','Draw a new set of particles <b>in proportion to weight</b>: likely guesses are duplicated, unlikely ones die. The cloud collapses toward the truth. Then the cycle repeats.']];
+let robot,parts=[],phase=-1,u={v:16,d:0},z=[],n=0,timer=null,manual=null;
+const gauss=()=>{let a=0;while(!a)a=Math.random();return Math.sqrt(-2*Math.log(a))*Math.cos(2*Math.PI*Math.random())};
+const val=id=>+$(id).value, nL=()=>val('L');
+const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+function scatter(){const N=val('N');parts=[];for(let i=0;i<N;i++)parts.push({x:Math.random()*W,y:Math.random()*H,t:Math.random()*6.283,w:1/N});}
+function init(){robot={x:360+Math.random()*100-50,y:240,t:Math.random()*6.283};scatter();phase=-1;z=[];n=0;ui();draw();}
+function dists(x,y){return LM.slice(0,nL()).map(l=>Math.hypot(l[0]-x,l[1]-y));}
+function wander(){const m=60;let d=gauss()*0.18;
+ if(robot.x<m||robot.x>W-m||robot.y<m||robot.y>H-m){const a=Math.atan2(H/2-robot.y,W/2-robot.x);let e=Math.atan2(Math.sin(a-robot.t),Math.cos(a-robot.t));d=cl(e,-0.45,0.45);}return d;}
+function doMove(){u={v:16,d:manual!==null?manual:wander()};manual=null;
+ robot.t+=u.d;robot.x=cl(robot.x+u.v*Math.cos(robot.t),5,W-5);robot.y=cl(robot.y+u.v*Math.sin(robot.t),5,H-5);}
+function doPredict(){const m=val('M');for(const p of parts){p.t+=u.d+gauss()*0.04*m;const v=u.v+gauss()*0.35*m;p.x=cl(p.x+v*Math.cos(p.t),0,W);p.y=cl(p.y+v*Math.sin(p.t),0,H);}}
+function doWeigh(){const s=val('S');z=dists(robot.x,robot.y).map(d=>Math.max(0,d+gauss()*s));
+ const lw=parts.map(p=>{const d=dists(p.x,p.y);let l=0;for(let i=0;i<d.length;i++){const e=z[i]-d[i];l-=e*e/(2*s*s);}return l;});
+ const mx=Math.max(...lw);let sum=0;parts.forEach((p,i)=>{p.w=Math.exp(lw[i]-mx);sum+=p.w;});parts.forEach(p=>p.w/=sum);}
+function neff(){let s=0;for(const p of parts)s+=p.w*p.w;return 1/s;}
+function doResample(){const N=parts.length,out=[];let r=Math.random()/N,c=parts[0].w,i=0;
+ for(let m=0;m<N;m++){const U=r+m/N;while(U>c&&i<N-1){i++;c+=parts[i].w;}const p=parts[i];out.push({x:p.x,y:p.y,t:p.t,w:1/N});}
+ parts=out;}
+function est(){let x=0,y=0;for(const p of parts){x+=p.x*p.w;y+=p.y*p.w;}return[x,y];}
+function sync(){if(parts.length!==val('N')){const N=val('N');if(N<parts.length)parts.length=N;else while(parts.length<N){const p=parts[Math.floor(Math.random()*parts.length)];parts.push({x:p.x,y:p.y,t:p.t,w:p.w});}const s=parts.reduce((a,p)=>a+p.w,0);parts.forEach(p=>p.w/=s);}}
+function next(){sync();phase=(phase+1)%4;
+ if(phase===0){doMove();n++;z=[];}
+ else if(phase===1)doPredict();
+ else if(phase===2)doWeigh();
+ else{if($('rs').checked)doResample();}
+ ui();draw();}
+function full(){do{next();}while(phase!==3);}
+function ui(){$('steps').innerHTML=P.map((p,i)=>`<div class="chip ${i===phase?'on':''}">${i+1}. ${p}</div>`).join('');
+ const t=phase<0?['Ready',$('expl').innerHTML]:TXT[phase];$('ptitle').textContent=t[0];if(phase>=0)$('expl').innerHTML=t[1]+(phase===3&&!$('rs').checked?' <b>(Resampling is switched off, so weights just stay unevenly spread.)</b>':'');
+ $('stepn').textContent=n;
+ $('vN').textContent=val('N');$('vM').textContent=val('M');$('vS').textContent=val('S');$('vL').textContent=val('L');
+ const[ex,ey]=est(),e=Math.hypot(ex-robot.x,ey-robot.y);$('err').textContent=e.toFixed(0)+' px';$('neff').textContent=neff().toFixed(0)+' / '+parts.length;}
+function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim();}
+function draw(){const C={part:css('--part'),robot:css('--robot'),lm:css('--lm'),acc:css('--acc'),line:css('--line')};
+ ctx.clearRect(0,0,W,H);
+ if(z.length&&$('rings').checked){ctx.setLineDash([6,5]);ctx.lineWidth=1.5;ctx.strokeStyle=C.lm;z.forEach((r,i)=>{ctx.beginPath();ctx.arc(LM[i][0],LM[i][1],r,0,6.283);ctx.stroke();});ctx.setLineDash([]);}
+ LM.forEach((l,i)=>{const on=i<nL();ctx.globalAlpha=on?1:.25;ctx.fillStyle=C.lm;ctx.beginPath();ctx.moveTo(l[0],l[1]-11);ctx.lineTo(l[0]+10,l[1]+8);ctx.lineTo(l[0]-10,l[1]+8);ctx.closePath();ctx.fill();ctx.globalAlpha=1;});
+ const N=parts.length,weighted=phase===2||(phase===3&&!$('rs').checked);
+ for(const p of parts){const r=weighted?1.5+Math.sqrt(p.w*N)*2.2:2.6;ctx.globalAlpha=weighted?Math.min(1,.25+p.w*N*.4):.7;ctx.fillStyle=C.part;ctx.beginPath();ctx.arc(p.x,p.y,Math.min(r,12),0,6.283);ctx.fill();
+  ctx.strokeStyle=C.part;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+7*Math.cos(p.t),p.y+7*Math.sin(p.t));ctx.stroke();}
+ ctx.globalAlpha=1;
+ if(phase>=0){const[ex,ey]=est();ctx.strokeStyle=C.acc;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(ex-10,ey);ctx.lineTo(ex+10,ey);ctx.moveTo(ex,ey-10);ctx.lineTo(ex,ey+10);ctx.stroke();}
+ ctx.fillStyle=C.robot;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(robot.x,robot.y,9,0,6.283);ctx.fill();ctx.stroke();
+ ctx.strokeStyle=C.robot;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(robot.x,robot.y);ctx.lineTo(robot.x+18*Math.cos(robot.t),robot.y+18*Math.sin(robot.t));ctx.stroke();}
+function cmd(d){manual=d;if(phase!==3&&phase!==-1&&!timer){}full();}
+$('next').onclick=next;$('full').onclick=full;
+$('tl').onclick=()=>cmd(-0.35);$('tf').onclick=()=>cmd(0);$('tr').onclick=()=>cmd(0.35);
+$('auto').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('auto').textContent='▶ Auto-run';}else{timer=setInterval(full,val('P'));$('auto').textContent='⏸ Pause';}};
+$('reset').onclick=()=>{scatter();phase=-1;z=[];ui();draw();};
+$('theme').onclick=()=>{const d=document.documentElement,dark=getComputedStyle(d).getPropertyValue('--bg').trim()==='#14161a';d.setAttribute('data-theme',dark?'light':'dark');draw();};
+['N','M','S','L','rs','rings'].forEach(id=>$(id).oninput=()=>{if(id==='N')sync();ui();draw();});
+cv.onclick=e=>{const r=cv.getBoundingClientRect();robot.x=(e.clientX-r.left)*W/r.width;robot.y=(e.clientY-r.top)*H/r.height;z=[];ui();draw();};
+$('P').oninput=()=>{$('vP').textContent=(val('P')/1000).toFixed(1)+' s';if(timer){clearInterval(timer);timer=setInterval(full,val('P'));}};$('vP').textContent=(val('P')/1000).toFixed(1)+' s';
+init();
+</script></body></html>

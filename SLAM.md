@@ -447,6 +447,8 @@ Image credit: Recreated using Google Gemini based on an image by Dr John Oyekan
 
 - ![💡 🛠️ animation](https://commons.wikimedia.org/w/index.php?curid=61937242)
 
+- [🛠️🎮 demo please 🙏 play around](Particle_Filter_Lab.html)
+
 ![image](images/particle_filter_explained_simply.jpeg)
 
 - particles generated
