@@ -381,6 +381,7 @@ Image credit: Recreated using Google Gemini based on an image by Dr John Oyekan
 - landmarks may look similar
 
 
+
 ## 🤔❓ Question
 
 - 🤔❓How do you design an autonomous rover for Mars?
@@ -390,14 +391,6 @@ Image credit: Recreated using Google Gemini based on an image by Dr John Oyekan
 - [See resources here for material for this exercise](Project_ARES_Mars_Rover_Challenge.md)
 
 
-
-## Rviz
-
-- [Rviz](https://github.com/ros2/rviz): 3D robot visualizer for Robot Operating System 2 (ROS 2), used to inspect sensor data, robot models, transform frames (TF), and navigation states in real time
-
-- Rviz will show laser returns as dots
-
-- convert them to landmarks
 
 
 ## Revision
@@ -429,6 +422,9 @@ Image credit: Recreated using Google Gemini based on an image by Dr John Oyekan
 - ⚠️ but what if landmarks are too far apart? then errors will accumulate.
 
 - ⚠️landmarks need to be distinct
+
+- 🤔❓what if you lift a robot and relocate it somewhere else? (odometry will not update since wheels have not rotated)
+
 
 
 ## Particle Filters
@@ -505,6 +501,15 @@ Image credit: Recreated using Google Gemini based on an image by Dr John Oyekan
 - But you need a map
 
 - use odometry and self localization to build a map
+
+
+## Rviz
+
+- [Rviz](https://github.com/ros2/rviz): 3D robot visualizer for Robot Operating System 2 (ROS 2), used to inspect sensor data, robot models, transform frames (TF), and navigation states in real time
+
+- Rviz will show laser returns as dots
+
+- convert them to landmarks
 
 
 
