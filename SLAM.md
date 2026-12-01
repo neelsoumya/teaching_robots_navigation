@@ -1,5 +1,27 @@
 # SLAM and other algorithms
 
+## Warmup exercise
+
+- [🎥 video of delivery robot](https://youtube.com/shorts/2biHFlMQmrE)
+
+- 🤔 ❓how does this delivery robot navigate?
+
+
+## Revision
+
+- architecture diagram
+
+- map using occupancy map
+
+- navigation using artificial potential fields or grid based methods
+
+- but we have a problem. We do not have a _map_
+
+![image](images/navigation_diagram_simple.png)
+
+
+## Outline
+
 - need a map and need to know where we are
 
 - without a map you have a _chicken_ and _egg_ problem
@@ -19,6 +41,11 @@
 - _self-localisation_
 
 - _path planning_
+
+
+## Revised diagram with robot platform and sensors
+
+![image](images/navigation_diagram_v2.png)
 
 
 ## Odometry based SLAM
@@ -119,9 +146,37 @@
 5. **Close loops**: when the robot returns to a known place, correct accumulated drift across the whole trajectory.
 
 
-- 🤔 ❓ how does a new robot vacuum cleaner navigate in a new room?
+## Reactive explorers
 
-![image](images/slam_roomba.jpeg)
+## Braitenberg vehicles and reactive controllers
+
+- Braitenberg vehicles and reactive controllers
+
+- _Concept_ 🧩 🚀💡🔑🔐  remember from last class how differential steering works
+
+- 🤔 ❓what happens when you have a shopping cart/trolley with the left wheel stuck and the right wheel working (and you push it)?
+
+![image](images/differential_steering_trolley.png)
+
+- _Concept_ 🧩 🚀💡🔑🔐  depending on how you wire or cross-wire the sensors to the wheels, you can get different behaviour!
+
+![image](images/braitenberg_coward_vs_aggressor.png)
+
+- [🎮 💡 🛠️ interactive demo please 🙏 play around 🏟](Braitenberg_vehicle_lab.html)
+
+- QR code below
+
+![image](images/braitenberg_lab_qr.png)
+
+
+## Back to reactive explorers and the dorm room example
+
+- you can build occupancy grid like this
+
+- _reactively_ explore the room and build a map
+
+- self localize using odometry?
+
 
 - 🤔 ❓ what is the problem?
 
@@ -136,7 +191,8 @@
 - every rotation adds up
 
 - map can be erroneous
-
+ 
+ ![image](images/room_navigation.png)
 
 ## How do you fix this? 
 
@@ -241,6 +297,13 @@ _Concept_ 🧩 🚀 landmark should be static
 - landmarks locations known and do not move
 
 ![image](images/slam_pose.png)
+
+
+
+## 🤔 ❓ how does a new robot vacuum cleaner navigate in a new room?
+
+![image](images/slam_roomba.jpeg)
+
 
 
 ## Waypoint navigation using landmarks
