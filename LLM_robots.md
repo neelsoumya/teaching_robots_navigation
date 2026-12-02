@@ -308,9 +308,13 @@ The table below lists the 11 tasks included in the high-level locomotion composi
 
 ## Vision LLMs/VLMs and back to navigation
 
-- recap diagram for architecture of robot navigation
+- _Recap_ diagram for architecture of robot navigation
 
-- 🤔❓Vision LLMs to detect landmarks and self localise?
+- this is how we navigated and self localized without modern AI
+
+![image](images/navigation_diagram_v2.png)
+
+- 🤔❓Can we use vision LLMs to detect landmarks and self localise?
 
 - [Vision LLMs/VLMs to self localize](vision_llms_for_drone_landmark_detection_self_localization.md)
 
