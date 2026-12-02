@@ -316,6 +316,15 @@ The table below lists the 11 tasks included in the high-level locomotion composi
 
 - 🤔❓Can we use vision LLMs to detect landmarks and self localise?
 
+- [📝 Paper to read](https://personalpages.surrey.ac.uk/w.wang/papers/Yuan%20et%20al_TMM_2025.pdf)
+
+- some key plots from the paper above
+
+![image](images/vlms_1.png)
+
+![image](images/vlms_2.png)
+
+
 - [Vision LLMs/VLMs to self localize](vision_llms_for_drone_landmark_detection_self_localization.md)
 
 
