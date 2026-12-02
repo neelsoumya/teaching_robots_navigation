@@ -327,6 +327,8 @@ The table below lists the 11 tasks included in the high-level locomotion composi
 
 - [Vision LLMs/VLMs to self localize](vision_llms_for_drone_landmark_detection_self_localization.md)
 
+- [🛠️🎮 demo please 🙏 play around](VLM_as_noisy_landmark_sensor.html)
+
 
 ## Benchmarks for VLAs
 

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A VLM as a noisy landmark sensor</title>
+<style>
+:root{--bg:#f6f5f0;--fg:#1d2420;--mut:#66706a;--card:#fff;--line:#d6d9d2;--map:#eef0e6;--acc:#2f6fb5;--good:#1f8a4c;--bad:#c93a2e;--est:#e08a00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181a;--fg:#e8ece9;--mut:#93a09a;--card:#1c2225;--line:#2f393d;--map:#1a2124;--acc:#6aa8e8;--good:#4cc27f;--bad:#f0675b;--est:#f2a93b}}
+:root[data-theme="dark"]{--bg:#14181a;--fg:#e8ece9;--mut:#93a09a;--card:#1c2225;--line:#2f393d;--map:#1a2124;--acc:#6aa8e8;--good:#4cc27f;--bad:#f0675b;--est:#f2a93b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:900px;margin:0 auto;padding:16px}
+h1{font-size:1.35rem;margin:.2em 0 .1em;letter-spacing:-.01em}
+p{margin:.3em 0;color:var(--mut)}
+canvas{display:block;width:100%;height:auto;background:var(--map);border:1px solid var(--line);border-radius:6px;cursor:crosshair}
+#spark{height:64px;margin-top:8px;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button{font:inherit;padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--acc)}button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 18px;margin:8px 0}
+label{display:flex;flex-direction:column;font-size:.9rem;gap:2px}
+label b{font-weight:600;display:flex;justify-content:space-between}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.stat{display:flex;flex-wrap:wrap;gap:16px;font-size:.95rem;margin:6px 0}
+.stat span{color:var(--mut)}.stat strong{color:var(--fg)}
+#status{font-weight:600}
+.key{font-size:.85rem;color:var(--mut)}
+ul{margin:.3em 0;padding-left:1.2em;color:var(--mut);font-size:.92rem}
+</style></head><body><main>
+<h1>A VLM as a noisy landmark sensor</h1>
+<p>The robot cannot see its own position. Every few moments a vision model reports landmarks it thinks it sees, and a particle filter turns those reports into a belief about where the robot is.</p>
+<canvas id="c" width="640" height="400" aria-label="Map with robot, landmarks and particle cloud"></canvas>
+<canvas id="spark" width="640" height="64" aria-label="Localisation error over time"></canvas>
+<div class="stat">
+<div><span>Error </span><strong id="err">0</strong> px</div>
+<div><span>Spread </span><strong id="spr">0</strong> px</div>
+<div><span>VLM calls </span><strong id="calls">0</strong></div>
+<div id="status">Starting</div></div>
+<p class="key">Blue dots are particles. Orange ring is the filter’s estimate. Green lines are correct detections, red crosses are hallucinations. Click the map to kidnap the robot.</p>
+<div class="row">
+<button data-p="ideal">Ideal VLM</button><button data-p="real">Realistic VLM</button><button data-p="hall">Hallucinating VLM</button>
+<button id="pause">Pause</button><button id="kid">Kidnap robot</button><button id="reset">Reset particles</button></div>
+<div class="ctl">
+<label><b>Detection accuracy <output id="o_acc"></output></b><input id="acc" type="range" min="0.1" max="1" step="0.05" value="0.7"></label>
+<label><b>Hallucination rate <output id="o_hal"></output></b><input id="hal" type="range" min="0" max="1" step="0.05" value="0.2"></label>
+<label><b>Bearing noise <output id="o_sig"></output></b><input id="sig" type="range" min="0.02" max="0.4" step="0.01" value="0.1"></label>
+<label><b>Frames between VLM calls <output id="o_rate"></output></b><input id="rate" type="range" min="15" max="150" step="5" value="45"></label>
+<label><b>Robust likelihood</b><span><input id="rob" type="checkbox" checked> Allow for outliers</span></label></div>
+<ul>
+<li>Set hallucination to 0.6 with robust likelihood off: the cloud jumps to wrong places.</li>
+<li>Turn robust likelihood on: the same sensor now works, just more slowly.</li>
+<li>The two 🗼 look identical, so early on the cloud splits in two. Other landmarks break the tie.</li></ul>
+</main>
+<script>
+const W=640,H=400,cv=document.getElementById('c'),ctx=cv.getContext('2d'),sp=document.getElementById('spark'),sx=sp.getContext('2d');
+const $=id=>document.getElementById(id);
+const LM=[{x:110,y:90,l:'🗼'},{x:520,y:310,l:'🗼'},{x:330,y:70,l:'⛪'},{x:560,y:100,l:'🌉'},{x:130,y:320,l:'🌬️'},{x:330,y:330,l:'🏭'}];
+const LABELS=['🗼','⛪','🌉','🌬️','🏭','🏰','🏟️'];
+const WP=[[80,200],[200,60],[450,60],[590,200],[450,350],[200,350]];
+const N=500,FOV=1.05,RNG=230;
+const px=new Float32Array(N),py=new Float32Array(N),pt=new Float32Array(N),pw=new Float32Array(N);
+const R={x:80,y:200,th:-0.6,wp:1};
+let frame=0,calls=0,paused=false,obs=[],obsAge=999,hist=[],est={x:0,y:0,s:0};
+const rn=()=>{let u=0,v=0;while(!u)u=Math.random();v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.2832*v)};
+const ad=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function resetP(){for(let i=0;i<N;i++){px[i]=Math.random()*W;py[i]=Math.random()*H;pt[i]=Math.random()*6.283-3.14;pw[i]=1/N}hist=[]}
+function val(id){return +$(id).value}
+function readouts(){$('o_acc').textContent=Math.round(val('acc')*100)+'%';$('o_hal').textContent=Math.round(val('hal')*100)+'%';$('o_sig').textContent=Math.round(val('sig')*57.3)+'°';$('o_rate').textContent=val('rate')}
+['acc','hal','sig','rate'].forEach(i=>$(i).addEventListener('input',readouts));readouts();
+const PRE={ideal:[0.95,0,0.05],real:[0.7,0.2,0.1],hall:[0.6,0.6,0.1]};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=PRE[b.dataset.p];$('acc').value=p[0];$('hal').value=p[1];$('sig').value=p[2];readouts()});
+$('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'Resume':'Pause'};
+$('reset').onclick=resetP;
+function kidnap(x,y){R.x=x??60+Math.random()*(W-120);R.y=y??60+Math.random()*(H-120);R.th=Math.random()*6.283-3.14}
+$('kid').onclick=()=>kidnap();
+cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect();kidnap((e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height)});
+
+function move(){
+  const t=WP[R.wp],dx=t[0]-R.x,dy=t[1]-R.y;
+  if(Math.hypot(dx,dy)<22)R.wp=(R.wp+1)%WP.length;
+  const dth=clamp(ad(Math.atan2(dy,dx)-R.th),-0.05,0.05),v=1.6;
+  R.th+=dth;R.x+=v*Math.cos(R.th);R.y+=v*Math.sin(R.th);
+  for(let i=0;i<N;i++){pt[i]+=dth+rn()*0.012;const s=v+rn()*0.3;
+    px[i]=clamp(px[i]+s*Math.cos(pt[i]),0,W);py[i]=clamp(py[i]+s*Math.sin(pt[i]),0,H)}
+}
+function sense(){
+  calls++;obs=[];obsAge=0;const acc=val('acc'),hal=val('hal'),sig=val('sig');
+  LM.forEach(m=>{const dx=m.x-R.x,dy=m.y-R.y,d=Math.hypot(dx,dy),b=ad(Math.atan2(dy,dx)-R.th);
+    if(d<RNG&&Math.abs(b)<FOV&&Math.random()<acc)obs.push({l:m.l,b:b+rn()*sig,r:d*(1+rn()*0.08),ok:true})});
+  for(let k=0;k<2;k++)if(Math.random()<hal)obs.push({l:LABELS[Math.floor(Math.random()*LABELS.length)],b:(Math.random()*2-1)*FOV,r:40+Math.random()*190,ok:false});
+  const sb=val('sig')+0.05,rob=$('rob').checked;
+  for(const o of obs){const sr=0.1*o.r+10;
+    for(let i=0;i<N;i++){let g=0;
+      for(const m of LM){if(m.l!==o.l)continue;
+        const dx=m.x-px[i],dy=m.y-py[i],d=Math.hypot(dx,dy),b=ad(Math.atan2(dy,dx)-pt[i]);
+        const e=0.5*(ad(o.b-b)/sb)**2+0.5*((o.r-d)/sr)**2;g=Math.max(g,Math.exp(-e))}
+      pw[i]*=rob?0.85*g+0.0075:g+1e-6}
+    let s=0;for(let i=0;i<N;i++)s+=pw[i];
+    if(!(s>0)){for(let i=0;i<N;i++)pw[i]=1/N}else for(let i=0;i<N;i++)pw[i]/=s}
+  resample()
+}
+function resample(){
+  const nx=new Float32Array(N),ny=new Float32Array(N),nt=new Float32Array(N);
+  let c=pw[0],i=0;const u0=Math.random()/N;
+  for(let k=0;k<N;k++){const u=u0+k/N;while(u>c&&i<N-1){i++;c+=pw[i]}nx[k]=px[i];ny[k]=py[i];nt[k]=pt[i]}
+  for(let k=0;k<N;k++){if(Math.random()<0.01){px[k]=Math.random()*W;py[k]=Math.random()*H;pt[k]=Math.random()*6.283-3.14}
+    else{px[k]=nx[k]+rn()*1.5;py[k]=ny[k]+rn()*1.5;pt[k]=nt[k]+rn()*0.02}pw[k]=1/N}
+}
+function estimate(){
+  let mx=0,my=0;for(let i=0;i<N;i++){mx+=px[i];my+=py[i]}mx/=N;my/=N;
+  let v=0;for(let i=0;i<N;i++)v+=(px[i]-mx)**2+(py[i]-my)**2;
+  est={x:mx,y:my,s:Math.sqrt(v/N)};
+  const e=Math.hypot(mx-R.x,my-R.y);hist.push(e);if(hist.length>320)hist.shift();
+  $('err').textContent=Math.round(e);$('spr').textContent=Math.round(est.s);$('calls').textContent=calls;
+  const st=$('status');
+  if(e<25&&est.s<35){st.textContent='Localised';st.style.color='var(--good)'}
+  else if(est.s>110){st.textContent='Searching';st.style.color='var(--mut)'}
+  else{st.textContent='Confused';st.style.color='var(--bad)'}
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle=getComputedStyle(document.body).getPropertyValue('--line');ctx.setLineDash([4,6]);ctx.beginPath();
+  WP.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.stroke();ctx.setLineDash([]);
+  const cs=getComputedStyle(document.documentElement),acc=cs.getPropertyValue('--acc').trim(),good=cs.getPropertyValue('--good').trim(),bad=cs.getPropertyValue('--bad').trim(),est_c=cs.getPropertyValue('--est').trim();
+  ctx.fillStyle=acc;ctx.globalAlpha=0.45;for(let i=0;i<N;i++)ctx.fillRect(px[i]-1.5,py[i]-1.5,3,3);ctx.globalAlpha=1;
+  ctx.font='24px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  LM.forEach(m=>ctx.fillText(m.l,m.x,m.y));
+  ctx.fillStyle=getComputedStyle(document.body).color;ctx.globalAlpha=0.12;
+  ctx.beginPath();ctx.moveTo(R.x,R.y);ctx.arc(R.x,R.y,RNG,R.th-FOV,R.th+FOV);ctx.closePath();ctx.fill();ctx.globalAlpha=1;
+  if(obsAge<60){ctx.globalAlpha=1-obsAge/60;ctx.lineWidth=2;
+    for(const o of obs){const a=R.th+o.b,ex=R.x+o.r*Math.cos(a),ey=R.y+o.r*Math.sin(a);
+      if(o.ok){ctx.strokeStyle=good;ctx.beginPath();ctx.moveTo(R.x,R.y);ctx.lineTo(ex,ey);ctx.stroke()}
+      else{ctx.strokeStyle=bad;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(R.x,R.y);ctx.lineTo(ex,ey);ctx.stroke();ctx.setLineDash([]);
+        ctx.fillStyle=bad;ctx.font='bold 18px sans-serif';ctx.fillText('✗',ex,ey);ctx.font='13px sans-serif';ctx.fillText(o.l,ex+14,ey-12)}}
+    ctx.globalAlpha=1;ctx.lineWidth=1}
+  ctx.save();ctx.translate(R.x,R.y);ctx.rotate(R.th);ctx.fillStyle=getComputedStyle(document.body).color;
+  ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(-8,-7);ctx.lineTo(-8,7);ctx.closePath();ctx.fill();ctx.restore();
+  ctx.strokeStyle=est_c;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(est.x,est.y,Math.max(8,est.s*0.5),0,6.283);ctx.stroke();ctx.lineWidth=1;
+  const w=sp.width,h=sp.height;sx.clearRect(0,0,w,h);
+  sx.strokeStyle=est_c;sx.lineWidth=2;sx.beginPath();
+  hist.forEach((e,i)=>{const x=i/320*w,y=h-4-clamp(e/250,0,1)*(h-8);i?sx.lineTo(x,y):sx.moveTo(x,y)});sx.stroke();
+  sx.fillStyle=cs.getPropertyValue('--mut').trim();sx.font='12px sans-serif';sx.textAlign='left';sx.fillText('Error over time (0 to 250 px)',6,13);
+}
+function loop(){if(!paused){frame++;obsAge++;move();if(frame%val('rate')===0)sense();estimate()}draw();requestAnimationFrame(loop)}
+resetP();loop();
+</script></body></html>
