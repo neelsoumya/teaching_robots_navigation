@@ -306,6 +306,15 @@ The table below lists the 11 tasks included in the high-level locomotion composi
 ![image](images/Embodied_AI_Models_and_Challenges.png)
 
 
+## Vision LLMs/VLMs and back to navigation
+
+- recap diagram for architecture of robot navigation
+
+- 🤔❓Vision LLMs to detect landmarks and self localise?
+
+- [Vision LLMs/VLMs to self localize](vision_llms_for_drone_landmark_detection_self_localization.md)
+
+
 ## Benchmarks for VLAs
 
 - [🤗 Libero environment for spatial datasets](https://huggingface.co/docs/lerobot/en/libero)
