@@ -453,7 +453,7 @@ Image credit: Recreated using Google Gemini based on an image by Dr John Oyekan
 
 ![image](images/particle_filter_lab_qr.png)
 
-- try to kidnap the robot!
+- 🤔❓what would happen if I try to kidnap the robot!? move the robot up and displace it to another location?
 
 
 
