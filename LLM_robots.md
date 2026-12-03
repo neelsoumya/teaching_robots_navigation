@@ -329,6 +329,19 @@ The table below lists the 11 tasks included in the high-level locomotion composi
 
 - [🛠️🎮 demo please 🙏 play around](VLM_as_noisy_landmark_sensor.html)
 
+- 🎮 Practical
+
+- 
+
+- Introduction to [_CLIP_]()
+
+## Introduction to AI
+
+- [Backprop](https://teaching-neural-network-animation.streamlit.app/)
+- [intro to AI](https://neelsoumya.github.io/winter_school_AI/)
+- [Transformers](https://neelsoumya.github.io/teaching_llm_applications/materials/week01_intro_and_history.html#part-2-the-deep-learning-revolution-15-mins) 
+- [More transformers](https://neelsoumya.github.io/teaching_llm_applications/materials/transformers.html)
+- [Accelerate resources on LLMs](https://docs.science.ai.cam.ac.uk/large-language-models/)
 
 ## Benchmarks for VLAs
 

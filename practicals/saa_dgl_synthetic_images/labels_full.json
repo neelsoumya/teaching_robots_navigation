@@ -1,0 +1,1819 @@
+{
+ "gallery/gallery_00.png": {
+  "color": "green",
+  "position": "bottom",
+  "shape": "L-shaped plan",
+  "object": "warehouse",
+  "background": [
+   "cars",
+   "grass",
+   "road"
+  ],
+  "items": [
+   {
+    "kind": "cars",
+    "color": "white",
+    "cell": 2
+   },
+   {
+    "kind": "grass",
+    "color": "white",
+    "cell": 8
+   },
+   {
+    "kind": "road",
+    "color": "red",
+    "cell": 0
+   }
+  ]
+ },
+ "gallery/gallery_01.png": {
+  "color": "red",
+  "position": "right",
+  "shape": "flat roof",
+  "object": "house",
+  "background": [
+   "cars",
+   "grass",
+   "road"
+  ],
+  "items": [
+   {
+    "kind": "road",
+    "color": "green",
+    "cell": 0
+   },
+   {
+    "kind": "cars",
+    "color": "red",
+    "cell": 3
+   },
+   {
+    "kind": "road",
+    "color": "black",
+    "cell": 8
+   },
+   {
+    "kind": "grass",
+    "color": "white",
+    "cell": 1
+   }
+  ]
+ },
+ "gallery/gallery_02.png": {
+  "color": "grey",
+  "position": "right",
+  "shape": "flat roof",
+  "object": "house",
+  "background": [
+   "grass",
+   "pond",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "pond",
+    "color": "black",
+    "cell": 4
+   },
+   {
+    "kind": "trees",
+    "color": "red",
+    "cell": 0
+   },
+   {
+    "kind": "trees",
+    "color": "black",
+    "cell": 2
+   },
+   {
+    "kind": "grass",
+    "color": "grey",
+    "cell": 3
+   }
+  ]
+ },
+ "gallery/gallery_03.png": {
+  "color": "white",
+  "position": "left",
+  "shape": "pitched roof",
+  "object": "house",
+  "background": [
+   "cars",
+   "pond",
+   "road"
+  ],
+  "items": [
+   {
+    "kind": "cars",
+    "color": "black",
+    "cell": 6
+   },
+   {
+    "kind": "pond",
+    "color": "green",
+    "cell": 5
+   },
+   {
+    "kind": "road",
+    "color": "black",
+    "cell": 7
+   }
+  ]
+ },
+ "gallery/gallery_04.png": {
+  "color": "green",
+  "position": "bottom",
+  "shape": "pitched roof",
+  "object": "office",
+  "background": [
+   "grass",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "grass",
+    "color": "black",
+    "cell": 6
+   },
+   {
+    "kind": "trees",
+    "color": "green",
+    "cell": 4
+   },
+   {
+    "kind": "grass",
+    "color": "grey",
+    "cell": 8
+   }
+  ]
+ },
+ "gallery/gallery_05.png": {
+  "color": "white",
+  "position": "right",
+  "shape": "pitched roof",
+  "object": "warehouse",
+  "background": [
+   "cars",
+   "pond",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "pond",
+    "color": "grey",
+    "cell": 7
+   },
+   {
+    "kind": "cars",
+    "color": "red",
+    "cell": 1
+   },
+   {
+    "kind": "pond",
+    "color": "green",
+    "cell": 0
+   },
+   {
+    "kind": "trees",
+    "color": "black",
+    "cell": 4
+   }
+  ]
+ },
+ "gallery/gallery_06.png": {
+  "color": "green",
+  "position": "right",
+  "shape": "pitched roof",
+  "object": "house",
+  "background": [
+   "cars",
+   "road"
+  ],
+  "items": [
+   {
+    "kind": "road",
+    "color": "white",
+    "cell": 0
+   },
+   {
+    "kind": "cars",
+    "color": "black",
+    "cell": 3
+   },
+   {
+    "kind": "road",
+    "color": "white",
+    "cell": 8
+   },
+   {
+    "kind": "cars",
+    "color": "grey",
+    "cell": 6
+   }
+  ]
+ },
+ "gallery/gallery_07.png": {
+  "color": "green",
+  "position": "bottom",
+  "shape": "L-shaped plan",
+  "object": "office",
+  "background": [
+   "cars",
+   "road",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "trees",
+    "color": "black",
+    "cell": 6
+   },
+   {
+    "kind": "road",
+    "color": "white",
+    "cell": 0
+   },
+   {
+    "kind": "cars",
+    "color": "white",
+    "cell": 4
+   },
+   {
+    "kind": "trees",
+    "color": "grey",
+    "cell": 2
+   }
+  ]
+ },
+ "gallery/gallery_08.png": {
+  "color": "grey",
+  "position": "top",
+  "shape": "pitched roof",
+  "object": "office",
+  "background": [
+   "cars",
+   "road",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "cars",
+    "color": "grey",
+    "cell": 5
+   },
+   {
+    "kind": "road",
+    "color": "red",
+    "cell": 8
+   },
+   {
+    "kind": "trees",
+    "color": "red",
+    "cell": 4
+   },
+   {
+    "kind": "trees",
+    "color": "white",
+    "cell": 6
+   }
+  ]
+ },
+ "gallery/gallery_09.png": {
+  "color": "green",
+  "position": "left",
+  "shape": "flat roof",
+  "object": "house",
+  "background": [
+   "cars",
+   "grass",
+   "pond"
+  ],
+  "items": [
+   {
+    "kind": "pond",
+    "color": "red",
+    "cell": 7
+   },
+   {
+    "kind": "cars",
+    "color": "grey",
+    "cell": 4
+   },
+   {
+    "kind": "grass",
+    "color": "black",
+    "cell": 1
+   }
+  ]
+ },
+ "gallery/gallery_10.png": {
+  "color": "grey",
+  "position": "right",
+  "shape": "pitched roof",
+  "object": "warehouse",
+  "background": [
+   "grass",
+   "road"
+  ],
+  "items": [
+   {
+    "kind": "grass",
+    "color": "red",
+    "cell": 4
+   },
+   {
+    "kind": "road",
+    "color": "white",
+    "cell": 6
+   },
+   {
+    "kind": "grass",
+    "color": "red",
+    "cell": 3
+   }
+  ]
+ },
+ "gallery/gallery_11.png": {
+  "color": "black",
+  "position": "top",
+  "shape": "flat roof",
+  "object": "office",
+  "background": [
+   "cars",
+   "pond"
+  ],
+  "items": [
+   {
+    "kind": "pond",
+    "color": "grey",
+    "cell": 5
+   },
+   {
+    "kind": "cars",
+    "color": "red",
+    "cell": 0
+   },
+   {
+    "kind": "cars",
+    "color": "black",
+    "cell": 7
+   }
+  ]
+ },
+ "gallery/gallery_12.png": {
+  "color": "black",
+  "position": "top",
+  "shape": "flat roof",
+  "object": "warehouse",
+  "background": [
+   "cars",
+   "road"
+  ],
+  "items": [
+   {
+    "kind": "cars",
+    "color": "black",
+    "cell": 6
+   },
+   {
+    "kind": "road",
+    "color": "grey",
+    "cell": 8
+   },
+   {
+    "kind": "road",
+    "color": "black",
+    "cell": 0
+   }
+  ]
+ },
+ "gallery/gallery_13.png": {
+  "color": "black",
+  "position": "left",
+  "shape": "flat roof",
+  "object": "house",
+  "background": [
+   "pond",
+   "road",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "trees",
+    "color": "red",
+    "cell": 0
+   },
+   {
+    "kind": "road",
+    "color": "black",
+    "cell": 7
+   },
+   {
+    "kind": "pond",
+    "color": "white",
+    "cell": 1
+   }
+  ]
+ },
+ "gallery/gallery_14.png": {
+  "color": "red",
+  "position": "center",
+  "shape": "L-shaped plan",
+  "object": "house",
+  "background": [
+   "cars",
+   "grass",
+   "road"
+  ],
+  "items": [
+   {
+    "kind": "grass",
+    "color": "red",
+    "cell": 0
+   },
+   {
+    "kind": "road",
+    "color": "red",
+    "cell": 5
+   },
+   {
+    "kind": "cars",
+    "color": "black",
+    "cell": 7
+   },
+   {
+    "kind": "cars",
+    "color": "red",
+    "cell": 2
+   }
+  ]
+ },
+ "gallery/gallery_15.png": {
+  "color": "white",
+  "position": "right",
+  "shape": "pitched roof",
+  "object": "office",
+  "background": [
+   "grass",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "trees",
+    "color": "green",
+    "cell": 8
+   },
+   {
+    "kind": "trees",
+    "color": "green",
+    "cell": 6
+   },
+   {
+    "kind": "grass",
+    "color": "green",
+    "cell": 4
+   }
+  ]
+ },
+ "gallery/gallery_16.png": {
+  "color": "white",
+  "position": "bottom",
+  "shape": "L-shaped plan",
+  "object": "house",
+  "background": [
+   "grass",
+   "pond",
+   "road"
+  ],
+  "items": [
+   {
+    "kind": "grass",
+    "color": "red",
+    "cell": 6
+   },
+   {
+    "kind": "road",
+    "color": "white",
+    "cell": 3
+   },
+   {
+    "kind": "road",
+    "color": "white",
+    "cell": 4
+   },
+   {
+    "kind": "pond",
+    "color": "black",
+    "cell": 5
+   }
+  ]
+ },
+ "gallery/gallery_17.png": {
+  "color": "green",
+  "position": "top",
+  "shape": "flat roof",
+  "object": "warehouse",
+  "background": [
+   "cars",
+   "grass",
+   "pond"
+  ],
+  "items": [
+   {
+    "kind": "cars",
+    "color": "green",
+    "cell": 6
+   },
+   {
+    "kind": "pond",
+    "color": "green",
+    "cell": 0
+   },
+   {
+    "kind": "grass",
+    "color": "black",
+    "cell": 5
+   }
+  ]
+ },
+ "gallery/gallery_18.png": {
+  "color": "red",
+  "position": "bottom",
+  "shape": "pitched roof",
+  "object": "warehouse",
+  "background": [
+   "grass",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "grass",
+    "color": "white",
+    "cell": 2
+   },
+   {
+    "kind": "trees",
+    "color": "red",
+    "cell": 6
+   },
+   {
+    "kind": "trees",
+    "color": "grey",
+    "cell": 0
+   }
+  ]
+ },
+ "gallery/gallery_19.png": {
+  "color": "grey",
+  "position": "top",
+  "shape": "flat roof",
+  "object": "warehouse",
+  "background": [
+   "cars",
+   "grass",
+   "road",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "trees",
+    "color": "white",
+    "cell": 8
+   },
+   {
+    "kind": "cars",
+    "color": "green",
+    "cell": 0
+   },
+   {
+    "kind": "grass",
+    "color": "black",
+    "cell": 6
+   },
+   {
+    "kind": "road",
+    "color": "green",
+    "cell": 7
+   }
+  ]
+ },
+ "gallery/gallery_20.png": {
+  "color": "black",
+  "position": "center",
+  "shape": "pitched roof",
+  "object": "warehouse",
+  "background": [
+   "grass",
+   "pond",
+   "road",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "trees",
+    "color": "grey",
+    "cell": 8
+   },
+   {
+    "kind": "road",
+    "color": "black",
+    "cell": 5
+   },
+   {
+    "kind": "grass",
+    "color": "red",
+    "cell": 0
+   },
+   {
+    "kind": "pond",
+    "color": "white",
+    "cell": 1
+   }
+  ]
+ },
+ "gallery/gallery_21.png": {
+  "color": "black",
+  "position": "center",
+  "shape": "pitched roof",
+  "object": "warehouse",
+  "background": [
+   "cars",
+   "grass",
+   "pond",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "grass",
+    "color": "red",
+    "cell": 3
+   },
+   {
+    "kind": "pond",
+    "color": "white",
+    "cell": 0
+   },
+   {
+    "kind": "cars",
+    "color": "green",
+    "cell": 5
+   },
+   {
+    "kind": "trees",
+    "color": "red",
+    "cell": 2
+   }
+  ]
+ },
+ "gallery/gallery_22.png": {
+  "color": "black",
+  "position": "left",
+  "shape": "pitched roof",
+  "object": "house",
+  "background": [
+   "pond"
+  ],
+  "items": [
+   {
+    "kind": "pond",
+    "color": "green",
+    "cell": 4
+   },
+   {
+    "kind": "pond",
+    "color": "grey",
+    "cell": 5
+   },
+   {
+    "kind": "pond",
+    "color": "red",
+    "cell": 2
+   }
+  ]
+ },
+ "gallery/gallery_23.png": {
+  "color": "red",
+  "position": "bottom",
+  "shape": "pitched roof",
+  "object": "office",
+  "background": [
+   "grass",
+   "pond",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "grass",
+    "color": "green",
+    "cell": 3
+   },
+   {
+    "kind": "pond",
+    "color": "green",
+    "cell": 2
+   },
+   {
+    "kind": "pond",
+    "color": "red",
+    "cell": 6
+   },
+   {
+    "kind": "trees",
+    "color": "green",
+    "cell": 0
+   }
+  ]
+ },
+ "gallery/gallery_24.png": {
+  "color": "white",
+  "position": "center",
+  "shape": "L-shaped plan",
+  "object": "warehouse",
+  "background": [
+   "cars",
+   "grass",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "trees",
+    "color": "white",
+    "cell": 3
+   },
+   {
+    "kind": "grass",
+    "color": "grey",
+    "cell": 5
+   },
+   {
+    "kind": "cars",
+    "color": "grey",
+    "cell": 6
+   }
+  ]
+ },
+ "gallery/gallery_25.png": {
+  "color": "grey",
+  "position": "center",
+  "shape": "pitched roof",
+  "object": "office",
+  "background": [
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "trees",
+    "color": "green",
+    "cell": 3
+   },
+   {
+    "kind": "trees",
+    "color": "green",
+    "cell": 6
+   },
+   {
+    "kind": "trees",
+    "color": "grey",
+    "cell": 7
+   }
+  ]
+ },
+ "gallery/gallery_26.png": {
+  "color": "white",
+  "position": "left",
+  "shape": "flat roof",
+  "object": "office",
+  "background": [
+   "cars",
+   "pond",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "trees",
+    "color": "red",
+    "cell": 1
+   },
+   {
+    "kind": "cars",
+    "color": "green",
+    "cell": 8
+   },
+   {
+    "kind": "pond",
+    "color": "red",
+    "cell": 2
+   },
+   {
+    "kind": "cars",
+    "color": "grey",
+    "cell": 0
+   }
+  ]
+ },
+ "gallery/gallery_27.png": {
+  "color": "green",
+  "position": "right",
+  "shape": "L-shaped plan",
+  "object": "house",
+  "background": [
+   "cars",
+   "road",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "road",
+    "color": "red",
+    "cell": 6
+   },
+   {
+    "kind": "cars",
+    "color": "green",
+    "cell": 4
+   },
+   {
+    "kind": "trees",
+    "color": "green",
+    "cell": 3
+   },
+   {
+    "kind": "cars",
+    "color": "red",
+    "cell": 0
+   }
+  ]
+ },
+ "gallery/gallery_28.png": {
+  "color": "black",
+  "position": "bottom",
+  "shape": "pitched roof",
+  "object": "office",
+  "background": [
+   "pond",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "pond",
+    "color": "green",
+    "cell": 6
+   },
+   {
+    "kind": "trees",
+    "color": "white",
+    "cell": 0
+   },
+   {
+    "kind": "trees",
+    "color": "white",
+    "cell": 2
+   }
+  ]
+ },
+ "gallery/gallery_29.png": {
+  "color": "white",
+  "position": "left",
+  "shape": "L-shaped plan",
+  "object": "house",
+  "background": [
+   "cars",
+   "pond",
+   "road",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "cars",
+    "color": "white",
+    "cell": 0
+   },
+   {
+    "kind": "pond",
+    "color": "green",
+    "cell": 5
+   },
+   {
+    "kind": "trees",
+    "color": "red",
+    "cell": 2
+   },
+   {
+    "kind": "road",
+    "color": "green",
+    "cell": 7
+   }
+  ]
+ },
+ "gallery/gallery_30.png": {
+  "color": "red",
+  "position": "center",
+  "shape": "L-shaped plan",
+  "object": "house",
+  "background": [
+   "cars",
+   "grass",
+   "pond",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "trees",
+    "color": "black",
+    "cell": 6
+   },
+   {
+    "kind": "cars",
+    "color": "grey",
+    "cell": 1
+   },
+   {
+    "kind": "pond",
+    "color": "red",
+    "cell": 2
+   },
+   {
+    "kind": "grass",
+    "color": "red",
+    "cell": 0
+   }
+  ]
+ },
+ "gallery/gallery_31.png": {
+  "color": "white",
+  "position": "top",
+  "shape": "L-shaped plan",
+  "object": "warehouse",
+  "background": [
+   "cars",
+   "pond",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "trees",
+    "color": "white",
+    "cell": 3
+   },
+   {
+    "kind": "pond",
+    "color": "white",
+    "cell": 4
+   },
+   {
+    "kind": "cars",
+    "color": "white",
+    "cell": 2
+   },
+   {
+    "kind": "trees",
+    "color": "grey",
+    "cell": 8
+   }
+  ]
+ },
+ "gallery/gallery_32.png": {
+  "color": "white",
+  "position": "bottom",
+  "shape": "flat roof",
+  "object": "office",
+  "background": [
+   "pond",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "trees",
+    "color": "red",
+    "cell": 6
+   },
+   {
+    "kind": "pond",
+    "color": "red",
+    "cell": 1
+   },
+   {
+    "kind": "trees",
+    "color": "grey",
+    "cell": 3
+   },
+   {
+    "kind": "trees",
+    "color": "red",
+    "cell": 4
+   }
+  ]
+ },
+ "gallery/gallery_33.png": {
+  "color": "green",
+  "position": "left",
+  "shape": "L-shaped plan",
+  "object": "warehouse",
+  "background": [
+   "grass",
+   "pond",
+   "road"
+  ],
+  "items": [
+   {
+    "kind": "road",
+    "color": "white",
+    "cell": 8
+   },
+   {
+    "kind": "pond",
+    "color": "black",
+    "cell": 2
+   },
+   {
+    "kind": "grass",
+    "color": "black",
+    "cell": 1
+   }
+  ]
+ },
+ "gallery/gallery_34.png": {
+  "color": "green",
+  "position": "bottom",
+  "shape": "flat roof",
+  "object": "warehouse",
+  "background": [
+   "pond",
+   "road",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "pond",
+    "color": "red",
+    "cell": 1
+   },
+   {
+    "kind": "road",
+    "color": "white",
+    "cell": 5
+   },
+   {
+    "kind": "trees",
+    "color": "red",
+    "cell": 4
+   }
+  ]
+ },
+ "gallery/gallery_35.png": {
+  "color": "white",
+  "position": "top",
+  "shape": "pitched roof",
+  "object": "house",
+  "background": [
+   "pond",
+   "road",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "trees",
+    "color": "green",
+    "cell": 3
+   },
+   {
+    "kind": "trees",
+    "color": "black",
+    "cell": 5
+   },
+   {
+    "kind": "road",
+    "color": "black",
+    "cell": 4
+   },
+   {
+    "kind": "pond",
+    "color": "green",
+    "cell": 6
+   }
+  ]
+ },
+ "gallery/gallery_36.png": {
+  "color": "white",
+  "position": "bottom",
+  "shape": "L-shaped plan",
+  "object": "office",
+  "background": [
+   "cars",
+   "road",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "road",
+    "color": "black",
+    "cell": 2
+   },
+   {
+    "kind": "cars",
+    "color": "red",
+    "cell": 1
+   },
+   {
+    "kind": "road",
+    "color": "black",
+    "cell": 0
+   },
+   {
+    "kind": "trees",
+    "color": "white",
+    "cell": 4
+   }
+  ]
+ },
+ "gallery/gallery_37.png": {
+  "color": "green",
+  "position": "left",
+  "shape": "flat roof",
+  "object": "office",
+  "background": [
+   "pond",
+   "road"
+  ],
+  "items": [
+   {
+    "kind": "pond",
+    "color": "black",
+    "cell": 0
+   },
+   {
+    "kind": "pond",
+    "color": "grey",
+    "cell": 7
+   },
+   {
+    "kind": "road",
+    "color": "green",
+    "cell": 2
+   },
+   {
+    "kind": "road",
+    "color": "red",
+    "cell": 1
+   }
+  ]
+ },
+ "gallery/gallery_38.png": {
+  "color": "red",
+  "position": "right",
+  "shape": "flat roof",
+  "object": "warehouse",
+  "background": [
+   "cars",
+   "pond",
+   "road"
+  ],
+  "items": [
+   {
+    "kind": "cars",
+    "color": "grey",
+    "cell": 7
+   },
+   {
+    "kind": "road",
+    "color": "green",
+    "cell": 4
+   },
+   {
+    "kind": "road",
+    "color": "white",
+    "cell": 3
+   },
+   {
+    "kind": "pond",
+    "color": "red",
+    "cell": 8
+   }
+  ]
+ },
+ "gallery/gallery_39.png": {
+  "color": "red",
+  "position": "left",
+  "shape": "L-shaped plan",
+  "object": "house",
+  "background": [
+   "cars",
+   "grass",
+   "pond"
+  ],
+  "items": [
+   {
+    "kind": "grass",
+    "color": "grey",
+    "cell": 4
+   },
+   {
+    "kind": "cars",
+    "color": "green",
+    "cell": 5
+   },
+   {
+    "kind": "pond",
+    "color": "black",
+    "cell": 8
+   }
+  ]
+ },
+ "test/test_00.png": {
+  "color": "green",
+  "position": "center",
+  "shape": "pitched roof",
+  "object": "warehouse",
+  "background": [
+   "grass",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "grass",
+    "color": "green",
+    "cell": 6
+   },
+   {
+    "kind": "trees",
+    "color": "red",
+    "cell": 2
+   },
+   {
+    "kind": "trees",
+    "color": "green",
+    "cell": 0
+   }
+  ]
+ },
+ "test/test_01.png": {
+  "color": "black",
+  "position": "left",
+  "shape": "flat roof",
+  "object": "house",
+  "background": [
+   "cars",
+   "pond"
+  ],
+  "items": [
+   {
+    "kind": "pond",
+    "color": "black",
+    "cell": 0
+   },
+   {
+    "kind": "cars",
+    "color": "green",
+    "cell": 6
+   },
+   {
+    "kind": "pond",
+    "color": "white",
+    "cell": 5
+   }
+  ]
+ },
+ "test/test_02.png": {
+  "color": "grey",
+  "position": "bottom",
+  "shape": "pitched roof",
+  "object": "office",
+  "background": [
+   "cars",
+   "pond",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "pond",
+    "color": "black",
+    "cell": 4
+   },
+   {
+    "kind": "trees",
+    "color": "white",
+    "cell": 0
+   },
+   {
+    "kind": "cars",
+    "color": "green",
+    "cell": 5
+   },
+   {
+    "kind": "cars",
+    "color": "grey",
+    "cell": 6
+   }
+  ]
+ },
+ "test/test_03.png": {
+  "color": "green",
+  "position": "bottom",
+  "shape": "pitched roof",
+  "object": "office",
+  "background": [
+   "cars",
+   "road"
+  ],
+  "items": [
+   {
+    "kind": "road",
+    "color": "grey",
+    "cell": 2
+   },
+   {
+    "kind": "road",
+    "color": "grey",
+    "cell": 1
+   },
+   {
+    "kind": "cars",
+    "color": "red",
+    "cell": 0
+   }
+  ]
+ },
+ "test/test_04.png": {
+  "color": "green",
+  "position": "center",
+  "shape": "L-shaped plan",
+  "object": "house",
+  "background": [
+   "cars",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "cars",
+    "color": "grey",
+    "cell": 6
+   },
+   {
+    "kind": "trees",
+    "color": "black",
+    "cell": 8
+   },
+   {
+    "kind": "trees",
+    "color": "black",
+    "cell": 5
+   },
+   {
+    "kind": "trees",
+    "color": "white",
+    "cell": 0
+   }
+  ]
+ },
+ "test/test_05.png": {
+  "color": "green",
+  "position": "top",
+  "shape": "L-shaped plan",
+  "object": "warehouse",
+  "background": [
+   "grass",
+   "pond",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "trees",
+    "color": "black",
+    "cell": 7
+   },
+   {
+    "kind": "pond",
+    "color": "black",
+    "cell": 6
+   },
+   {
+    "kind": "grass",
+    "color": "black",
+    "cell": 0
+   },
+   {
+    "kind": "grass",
+    "color": "green",
+    "cell": 4
+   }
+  ]
+ },
+ "test/test_06.png": {
+  "color": "red",
+  "position": "center",
+  "shape": "flat roof",
+  "object": "warehouse",
+  "background": [
+   "grass",
+   "pond",
+   "road"
+  ],
+  "items": [
+   {
+    "kind": "pond",
+    "color": "black",
+    "cell": 6
+   },
+   {
+    "kind": "road",
+    "color": "black",
+    "cell": 7
+   },
+   {
+    "kind": "grass",
+    "color": "black",
+    "cell": 3
+   }
+  ]
+ },
+ "test/test_07.png": {
+  "color": "black",
+  "position": "bottom",
+  "shape": "flat roof",
+  "object": "warehouse",
+  "background": [
+   "cars",
+   "pond",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "pond",
+    "color": "red",
+    "cell": 3
+   },
+   {
+    "kind": "pond",
+    "color": "black",
+    "cell": 5
+   },
+   {
+    "kind": "cars",
+    "color": "green",
+    "cell": 8
+   },
+   {
+    "kind": "trees",
+    "color": "white",
+    "cell": 6
+   }
+  ]
+ },
+ "test/test_08.png": {
+  "color": "grey",
+  "position": "top",
+  "shape": "pitched roof",
+  "object": "office",
+  "background": [
+   "grass",
+   "pond",
+   "road"
+  ],
+  "items": [
+   {
+    "kind": "pond",
+    "color": "red",
+    "cell": 4
+   },
+   {
+    "kind": "grass",
+    "color": "white",
+    "cell": 5
+   },
+   {
+    "kind": "road",
+    "color": "white",
+    "cell": 3
+   }
+  ]
+ },
+ "test/test_09.png": {
+  "color": "white",
+  "position": "center",
+  "shape": "pitched roof",
+  "object": "office",
+  "background": [
+   "cars",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "cars",
+    "color": "white",
+    "cell": 2
+   },
+   {
+    "kind": "trees",
+    "color": "grey",
+    "cell": 3
+   },
+   {
+    "kind": "cars",
+    "color": "green",
+    "cell": 0
+   }
+  ]
+ },
+ "test/test_10.png": {
+  "color": "grey",
+  "position": "left",
+  "shape": "L-shaped plan",
+  "object": "office",
+  "background": [
+   "grass",
+   "pond"
+  ],
+  "items": [
+   {
+    "kind": "pond",
+    "color": "grey",
+    "cell": 2
+   },
+   {
+    "kind": "grass",
+    "color": "red",
+    "cell": 0
+   },
+   {
+    "kind": "pond",
+    "color": "white",
+    "cell": 6
+   }
+  ]
+ },
+ "test/test_11.png": {
+  "color": "red",
+  "position": "right",
+  "shape": "flat roof",
+  "object": "warehouse",
+  "background": [
+   "cars",
+   "grass",
+   "pond"
+  ],
+  "items": [
+   {
+    "kind": "cars",
+    "color": "green",
+    "cell": 0
+   },
+   {
+    "kind": "grass",
+    "color": "green",
+    "cell": 1
+   },
+   {
+    "kind": "pond",
+    "color": "black",
+    "cell": 8
+   }
+  ]
+ },
+ "test/test_12.png": {
+  "color": "red",
+  "position": "left",
+  "shape": "flat roof",
+  "object": "warehouse",
+  "background": [
+   "road",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "trees",
+    "color": "green",
+    "cell": 6
+   },
+   {
+    "kind": "road",
+    "color": "black",
+    "cell": 1
+   },
+   {
+    "kind": "road",
+    "color": "green",
+    "cell": 8
+   }
+  ]
+ },
+ "test/test_13.png": {
+  "color": "green",
+  "position": "right",
+  "shape": "L-shaped plan",
+  "object": "house",
+  "background": [
+   "grass",
+   "pond"
+  ],
+  "items": [
+   {
+    "kind": "grass",
+    "color": "black",
+    "cell": 8
+   },
+   {
+    "kind": "grass",
+    "color": "black",
+    "cell": 1
+   },
+   {
+    "kind": "pond",
+    "color": "green",
+    "cell": 6
+   }
+  ]
+ },
+ "test/test_14.png": {
+  "color": "grey",
+  "position": "center",
+  "shape": "flat roof",
+  "object": "warehouse",
+  "background": [
+   "cars",
+   "pond",
+   "road"
+  ],
+  "items": [
+   {
+    "kind": "road",
+    "color": "grey",
+    "cell": 8
+   },
+   {
+    "kind": "road",
+    "color": "black",
+    "cell": 2
+   },
+   {
+    "kind": "cars",
+    "color": "white",
+    "cell": 6
+   },
+   {
+    "kind": "pond",
+    "color": "white",
+    "cell": 1
+   }
+  ]
+ },
+ "test/test_15.png": {
+  "color": "black",
+  "position": "right",
+  "shape": "pitched roof",
+  "object": "house",
+  "background": [
+   "grass",
+   "road"
+  ],
+  "items": [
+   {
+    "kind": "road",
+    "color": "green",
+    "cell": 6
+   },
+   {
+    "kind": "road",
+    "color": "grey",
+    "cell": 0
+   },
+   {
+    "kind": "grass",
+    "color": "white",
+    "cell": 1
+   }
+  ]
+ },
+ "test/test_16.png": {
+  "color": "red",
+  "position": "top",
+  "shape": "L-shaped plan",
+  "object": "warehouse",
+  "background": [
+   "pond",
+   "road",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "pond",
+    "color": "green",
+    "cell": 4
+   },
+   {
+    "kind": "pond",
+    "color": "grey",
+    "cell": 5
+   },
+   {
+    "kind": "road",
+    "color": "grey",
+    "cell": 2
+   },
+   {
+    "kind": "trees",
+    "color": "grey",
+    "cell": 8
+   }
+  ]
+ },
+ "test/test_17.png": {
+  "color": "green",
+  "position": "top",
+  "shape": "flat roof",
+  "object": "office",
+  "background": [
+   "grass",
+   "pond"
+  ],
+  "items": [
+   {
+    "kind": "pond",
+    "color": "green",
+    "cell": 4
+   },
+   {
+    "kind": "pond",
+    "color": "green",
+    "cell": 2
+   },
+   {
+    "kind": "pond",
+    "color": "red",
+    "cell": 8
+   },
+   {
+    "kind": "grass",
+    "color": "grey",
+    "cell": 5
+   }
+  ]
+ },
+ "test/test_18.png": {
+  "color": "green",
+  "position": "top",
+  "shape": "L-shaped plan",
+  "object": "office",
+  "background": [
+   "pond",
+   "road",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "trees",
+    "color": "black",
+    "cell": 8
+   },
+   {
+    "kind": "road",
+    "color": "grey",
+    "cell": 0
+   },
+   {
+    "kind": "trees",
+    "color": "white",
+    "cell": 6
+   },
+   {
+    "kind": "pond",
+    "color": "green",
+    "cell": 2
+   }
+  ]
+ },
+ "test/test_19.png": {
+  "color": "black",
+  "position": "right",
+  "shape": "flat roof",
+  "object": "office",
+  "background": [
+   "cars",
+   "grass",
+   "road",
+   "trees"
+  ],
+  "items": [
+   {
+    "kind": "grass",
+    "color": "red",
+    "cell": 0
+   },
+   {
+    "kind": "trees",
+    "color": "red",
+    "cell": 2
+   },
+   {
+    "kind": "cars",
+    "color": "red",
+    "cell": 7
+   },
+   {
+    "kind": "road",
+    "color": "black",
+    "cell": 1
+   }
+  ]
+ }
+}
