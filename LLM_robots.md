@@ -306,6 +306,16 @@ The table below lists the 11 tasks included in the high-level locomotion composi
 ![image](images/Embodied_AI_Models_and_Challenges.png)
 
 
+
+## Introduction to AI
+
+- [Backprop](https://teaching-neural-network-animation.streamlit.app/)
+- [intro to AI](https://neelsoumya.github.io/winter_school_AI/)
+- [Transformers](https://neelsoumya.github.io/teaching_llm_applications/materials/week01_intro_and_history.html#part-2-the-deep-learning-revolution-15-mins) 
+- [More transformers](https://neelsoumya.github.io/teaching_llm_applications/materials/transformers.html)
+- [Accelerate resources on LLMs](https://docs.science.ai.cam.ac.uk/large-language-models/)
+
+
 ## Vision LLMs/VLMs and back to navigation
 
 - _Recap_ diagram for architecture of robot navigation
@@ -331,17 +341,19 @@ The table below lists the 11 tasks included in the high-level locomotion composi
 
 - 🎮 Practical
 
-- 
+- see `saa_dgl_attribute_extraction.ipynb`
+
+- use images in [`practicals/saa_dgl_synthetic_images`]()
 
 - Introduction to [_CLIP_]()
 
-## Introduction to AI
+- see [`saa_dgl_drone_navigation.ipynb`]
 
-- [Backprop](https://teaching-neural-network-animation.streamlit.app/)
-- [intro to AI](https://neelsoumya.github.io/winter_school_AI/)
-- [Transformers](https://neelsoumya.github.io/teaching_llm_applications/materials/week01_intro_and_history.html#part-2-the-deep-learning-revolution-15-mins) 
-- [More transformers](https://neelsoumya.github.io/teaching_llm_applications/materials/transformers.html)
-- [Accelerate resources on LLMs](https://docs.science.ai.cam.ac.uk/large-language-models/)
+- fuse GPS and 📸 camera
+
+- [`saa_dgl_gps_vision_fusion.ipynb`]()
+
+
 
 ## Benchmarks for VLAs
 
