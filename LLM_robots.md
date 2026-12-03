@@ -341,13 +341,13 @@ The table below lists the 11 tasks included in the high-level locomotion composi
 
 - 🎮 Practical
 
-- see `saa_dgl_attribute_extraction.ipynb`
+- see [`saa_dgl_attribute_extraction.ipynb`](https://github.com/neelsoumya/teaching_robots_navigation/blob/main/practicals/saa_dgl_attribute_extraction.ipynb)
 
-- use images in [`practicals/saa_dgl_synthetic_images`]()
+- use images in [`practicals/saa_dgl_synthetic_images`](https://github.com/neelsoumya/teaching_robots_navigation/tree/main/practicals/saa_dgl_synthetic_images/gallery)
 
 - Introduction to [_CLIP_]()
 
-- see [`saa_dgl_drone_navigation.ipynb`]
+- see [`saa_dgl_drone_navigation.ipynb`]()
 
 - fuse GPS and 📸 camera
 
