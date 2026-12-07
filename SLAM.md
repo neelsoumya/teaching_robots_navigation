@@ -672,6 +672,12 @@ Image credit: Recreated using Google Gemini based on an image by Dr John Oyekan
 
 - [🙋 Question for class](uav_visual_slam_written_question.md)
 
+## 🤔❓How would you do autonomous navigation on Titan 🌝 🌙 moon?
+
+![image](images/titan.svg)
+
+- [exercise](titan-lander-navigation-exercise.md)
+
 ## Back to detecting changes
 
 - OpenCV has libraries for this
