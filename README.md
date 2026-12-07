@@ -19,7 +19,7 @@ Teaching robot navigation
 
 - 🤔❓[how does a submarine navigate underwater without GPS](inertial_navigation.md)
 
-- [📚 All handwritten 📕  and scanned notes 📝 🗒 ](materials/AURO_notes_part1.pdf), [Part 2](materials/AURO_notes_part2.pdf], [Part 3](materials/AURO_notes_part3.pdf] and [Part 4](materials/AURO_notes_part4.pdf)
+- [📚 All handwritten 📕  and scanned notes 📝 🗒 ](materials/AURO_notes_part1.pdf), [Part 2](materials/AURO_notes_part2.pdf), [Part 3](materials/AURO_notes_part3.pdf) and [Part 4](materials/AURO_notes_part4.pdf)
 
 - [Navigation](navigation.md)
 - [odometry](odometry.md)
