@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SLAM with a webcam</title>
+<style>
+:root{--bg:#f3f5f7;--panel:#fff;--ink:#16212b;--mute:#5b6b78;--line:#d5dce2;--slam:#1565c0;--odo:#d84315;--lm:#2e7d32}
+@media (prefers-color-scheme:dark){:root{--bg:#10161b;--panel:#18212a;--ink:#e6edf2;--mute:#8fa1af;--line:#2b3946;--slam:#64b5f6;--odo:#ff8a65;--lm:#81c784}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px}
+h1{font-size:1.6rem;margin:0 0 4px}
+p.lead{color:var(--mute);margin:0 0 16px;max-width:70ch}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px}
+.card h2{font-size:1rem;margin:0 0 6px}
+canvas{width:100%;height:auto;display:block;border-radius:4px;background:#0b1015}
+.controls{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:14px 0}
+button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.primary{background:var(--slam);color:#fff;border-color:var(--slam)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--slam);outline-offset:2px}
+label{display:flex;align-items:center;gap:8px}
+.stats{display:flex;flex-wrap:wrap;gap:18px;color:var(--mute);font-variant-numeric:tabular-nums}
+.stats b{color:var(--ink)}
+.key span{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 12px}
+details{margin-top:14px}
+li{margin:4px 0}
+#msg{color:var(--odo);min-height:1.5em}
+</style>
+</head>
+<body>
+<main>
+<h1>SLAM with a webcam</h1>
+<p class="lead">Move your camera (or slowly slide it across a desk with books, posters, a keyboard). The demo tracks visual features, estimates how the camera moved, and builds a map of landmarks at the same time.</p>
+
+<div class="controls">
+  <button id="start" class="primary">Start camera</button>
+  <button id="reset">Reset map</button>
+  <label>Odometry drift <input id="drift" type="range" min="0" max="10" value="0"> <span id="driftv">0</span></label>
+  <label><input id="fix" type="checkbox" checked> Correct pose using the map (SLAM)</label>
+</div>
+<div id="msg" role="status"></div>
+
+<div class="grid">
+  <div class="card"><h2>Camera: what the robot sees</h2><canvas id="cam" width="640" height="480"></canvas></div>
+  <div class="card"><h2>Map: top-down world estimate</h2><canvas id="map" width="640" height="480"></canvas></div>
+</div>
+
+<div class="stats" style="margin-top:12px">
+  <span>Landmarks in map: <b id="sLm">0</b></span>
+  <span>Tracked features: <b id="sTr">0</b></span>
+  <span>Recognised from map: <b id="sMa">0</b></span>
+  <span>Gap between dead reckoning and SLAM: <b id="sGap">0</b> px</span>
+</div>
+<div class="key" style="color:var(--mute)">
+  <span style="background:#4caf50"></span>tracked feature
+  <span style="background:#ffb300"></span>landmark recognised from the map
+  <span style="background:var(--slam)"></span>SLAM trajectory
+  <span style="background:var(--odo)"></span>dead-reckoning trajectory
+</div>
+
+<details open>
+<summary><b>Things to try with students</b></summary>
+<ol>
+  <li>Drift at 0, correction on. Sweep the camera slowly around a scene and return to the start. The map stays tidy.</li>
+  <li>Raise drift to about 5 and untick correction. The red trajectory wanders off and the same objects appear several times in the map (smeared landmarks).</li>
+  <li>Tick correction again. When the camera sees familiar landmarks (loop closure), the blue pose snaps back toward the map and duplicates stop appearing.</li>
+  <li>Discuss: why do textureless walls break tracking? What would a second sensor (IMU, wheel encoders) add?</li>
+</ol>
+</details>
+<details>
+<summary><b>How it works (and what is simplified)</b></summary>
+<ul>
+  <li><b>Features:</b> Shi-Tomasi corners found on a 160x120 greyscale frame.</li>
+  <li><b>Odometry (the "L" and tracking):</b> each corner is matched to the next frame by patch similarity. The median motion of all corners gives the camera's 2D shift.</li>
+  <li><b>Mapping (the "M"):</b> each new corner is stored as a landmark at (camera pose + pixel position).</li>
+  <li><b>Correction:</b> current corners are compared with stored landmarks. The average disagreement nudges the pose, which is a toy version of loop closure.</li>
+  <li><b>Simplifications:</b> 2D translation only, no depth, rotation or scale, no probabilistic filter. Real systems (EKF-SLAM, ORB-SLAM, graph optimisation) estimate full 6-DoF pose with uncertainty.</li>
+</ul>
+</details>
+</main>
+
+<script>
+const W=160,H=120,S=4;
+const cam=document.getElementById('cam').getContext('2d');
+const mapc=document.getElementById('map').getContext('2d');
+const vid=document.createElement('video');vid.playsInline=true;vid.muted=true;
+const off=document.createElement('canvas');off.width=W;off.height=H;
+const octx=off.getContext('2d',{willReadFrequently:true});
+const $=id=>document.getElementById(id);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+let slam,odo,lms,prev,trailS,trailO,running=false;
+function reset(){slam={x:0,y:0};odo={x:0,y:0};lms=[];prev=null;trailS=[];trailO=[];}
+reset();
+
+function gray(){
+  octx.drawImage(vid,0,0,W,H);
+  const d=octx.getImageData(0,0,W,H).data,g=new Float32Array(W*H);
+  for(let i=0;i<W*H;i++)g[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];
+  return g;
+}
+function patch(g,x,y){const p=new Float32Array(49);let k=0;
+  for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++)p[k++]=g[(y+j)*W+x+i];return p;}
+function diff(p,q){let s=0;for(let i=0;i<49;i++)s+=Math.abs(p[i]-q[i]);return s/49;}
+
+function corners(g){
+  const ix=new Float32Array(W*H),iy=new Float32Array(W*H);
+  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;
+    ix[i]=g[i+1]-g[i-1];iy[i]=g[i+W]-g[i-W];}
+  const c=[];
+  for(let y=8;y<H-8;y+=2)for(let x=8;x<W-8;x+=2){
+    let a=0,b=0,d=0;
+    for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const k=(y+j)*W+x+i;
+      a+=ix[k]*ix[k];d+=iy[k]*iy[k];b+=ix[k]*iy[k];}
+    const m=((a+d)-Math.sqrt((a-d)*(a-d)+4*b*b))/2;
+    if(m>4000)c.push({x,y,m});
+  }
+  c.sort((p,q)=>q.m-p.m);
+  const out=[];
+  for(const p of c){if(out.length>=60)break;
+    if(out.every(o=>Math.hypot(o.x-p.x,o.y-p.y)>9)){p.p=patch(g,p.x,p.y);out.push(p);}}
+  return out;
+}
+const median=a=>{if(!a.length)return 0;a=[...a].sort((x,y)=>x-y);return a[a.length>>1];};
+
+function track(g,pts){
+  const res=[];
+  for(const p of pts){
+    let best=1e9,bx=0,by=0;
+    for(let dy=-7;dy<=7;dy++)for(let dx=-7;dx<=7;dx++){
+      const x=p.x+dx,y=p.y+dy;if(x<4||y<4||x>W-5||y>H-5)continue;
+      let s=0;const q=p.p;let k=0;
+      for(let j=-3;j<=3&&s<best*49;j++)for(let i=-3;i<=3;i++)s+=Math.abs(g[(y+j)*W+x+i]-q[k++]);
+      s/=49;if(s<best){best=s;bx=dx;by=dy;}
+    }
+    if(best<18)res.push({from:p,dx:bx,dy:by});
+  }
+  return res;
+}
+
+function step(){
+  const g=gray(),cs=corners(g);
+  let tracked=[],matched=[];
+  if(prev){
+    tracked=track(g,prev);
+    if(tracked.length>=4){
+      const dx=-median(tracked.map(t=>t.dx)),dy=-median(tracked.map(t=>t.dy));
+      const bias=+$('drift').value*0.12,n=()=>(Math.random()-.5)*bias*0.6;
+      const ex=dx+bias+n(),ey=dy+n();
+      slam.x+=ex;slam.y+=ey;odo.x+=ex;odo.y+=ey;
+    }
+  }
+  // match current corners against the map
+  const offs=[];
+  for(const c of cs){
+    const wx=slam.x+c.x,wy=slam.y+c.y;let best=18,hit=null;
+    for(const l of lms){
+      if(Math.abs(l.x-wx)>14||Math.abs(l.y-wy)>14)continue;
+      const d=diff(c.p,l.p);if(d<best){best=d;hit=l;}
+    }
+    if(hit){c.hit=hit;offs.push([hit.x-wx,hit.y-wy]);matched.push(c);}
+  }
+  if($('fix').checked&&offs.length>=3){
+    slam.x+=.5*median(offs.map(o=>o[0]));slam.y+=.5*median(offs.map(o=>o[1]));
+  }
+  for(const c of cs){
+    if(c.hit){c.hit.n++;continue;}
+    if(lms.length<800)lms.push({x:slam.x+c.x,y:slam.y+c.y,p:c.p,n:1});
+  }
+  trailS.push([slam.x,slam.y]);trailO.push([odo.x,odo.y]);
+  if(trailS.length>1500){trailS.shift();trailO.shift();}
+  prev=cs;
+  draw(tracked,matched);
+  $('sLm').textContent=lms.length;$('sTr').textContent=tracked.length;
+  $('sMa').textContent=matched.length;
+  $('sGap').textContent=Math.hypot(slam.x-odo.x,slam.y-odo.y).toFixed(0);
+}
+
+function draw(tracked,matched){
+  cam.drawImage(vid,0,0,640,480);
+  cam.lineWidth=2;
+  for(const t of tracked){
+    cam.strokeStyle='#4caf50';cam.fillStyle='#4caf50';
+    cam.beginPath();cam.moveTo(t.from.x*S,t.from.y*S);
+    cam.lineTo((t.from.x+t.dx)*S,(t.from.y+t.dy)*S);cam.stroke();
+    cam.fillRect((t.from.x+t.dx)*S-3,(t.from.y+t.dy)*S-3,6,6);
+  }
+  cam.strokeStyle='#ffb300';
+  for(const m of matched){cam.beginPath();cam.arc(m.x*S,m.y*S,9,0,7);cam.stroke();}
+
+  // map
+  mapc.fillStyle='#0b1015';mapc.fillRect(0,0,640,480);
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  const grow=(x,y)=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);};
+  for(const l of lms)grow(l.x,l.y);
+  for(const t of trailO)grow(t[0],t[1]);
+  grow(slam.x,slam.y);grow(slam.x+W,slam.y+H);
+  const pad=20,sc=Math.min((640-2*pad)/Math.max(x1-x0,60),(480-2*pad)/Math.max(y1-y0,60),3);
+  const mx=x=>pad+(x-x0)*sc,my=y=>pad+(y-y0)*sc;
+  for(const l of lms){
+    mapc.fillStyle=l.n>3?'#81c784':'#4d7a50';
+    const r=Math.min(1.5+l.n*.15,4);
+    mapc.beginPath();mapc.arc(mx(l.x),my(l.y),r,0,7);mapc.fill();
+  }
+  const line=(tr,col,dash)=>{if(tr.length<2)return;
+    mapc.strokeStyle=col;mapc.setLineDash(dash);mapc.lineWidth=2;mapc.beginPath();
+    tr.forEach((p,i)=>i?mapc.lineTo(mx(p[0]+W/2),my(p[1]+H/2)):mapc.moveTo(mx(p[0]+W/2),my(p[1]+H/2)));
+    mapc.stroke();mapc.setLineDash([]);};
+  line(trailO,'#ff8a65',[5,4]);line(trailS,'#64b5f6',[]);
+  mapc.strokeStyle='#64b5f6';mapc.lineWidth=2;
+  mapc.strokeRect(mx(slam.x),my(slam.y),W*sc,H*sc);
+}
+
+async function start(){
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({video:{width:640,height:480}});
+    vid.srcObject=st;await vid.play();$('msg').textContent='';
+    if(!running){running=true;loop();}
+    $('start').textContent='Camera running';
+  }catch(e){
+    $('msg').textContent='Camera unavailable ('+e.name+'). Allow camera access, and open this page via https or http://localhost.';
+  }
+}
+function loop(){if(vid.readyState>=2)step();requestAnimationFrame(loop);}
+$('start').onclick=start;
+$('reset').onclick=reset;
+$('drift').oninput=e=>$('driftv').textContent=e.target.value;
+</script>
+</body>
+</html>

@@ -656,6 +656,8 @@ Image credit: Recreated using Google Gemini based on an image by Dr John Oyekan
 
 - [🎮 edge detection demo](edge-detection-demo.html)
  
+- [🎮 SLAM demo using webcam](slam_webcam_demo.html) 
+ 
 - you detect landmarks or keypoints
 
 - and start storing them in a database of landmarks
@@ -665,6 +667,12 @@ Image credit: Recreated using Google Gemini based on an image by Dr John Oyekan
 - _keyframes_
 
 - detect changes (differences) and called it a new frame (_keyframe_ 🖼 )
+
+## 🤔❓what if there is a _featureless_ environment? say travelling over a desert 🏜🌵 🐪  ?
+
+- [🙋 Question for class](uav_visual_slam_written_question.md)
+
+## Back to detecting changes
 
 - OpenCV has libraries for this
 
@@ -682,7 +690,7 @@ Image credit: Recreated using Google Gemini based on an image by Dr John Oyekan
 
 - motion model will be needed
 
-- 🚙 cars like _Wyamo_ integrate cameras, radar (CANbus [Controller Area Network bus]) and other sensors to do `visual inertial odometry`
+- 🚙 cars like _Waymo_ integrate cameras, radar (CANbus [Controller Area Network bus]) and other sensors to do `visual inertial odometry`
 
 - you can then self-localise
 
