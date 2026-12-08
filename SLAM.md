@@ -625,6 +625,8 @@ Image credit: Recreated using Google Gemini based on an image by Dr John Oyekan
 
 - That translational baseline is the exact same reason a monocular SLAM system requires camera translation before it can triangulate 3D map points.
 
+- [🎮 💡 🛠️ demo of how to use `parallax`](visual_slam_motion_parallax_triangulation.html)
+
 - pinhole camera
 
 ![image](images/pinhole_camera.jpeg)

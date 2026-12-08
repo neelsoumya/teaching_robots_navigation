@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visual SLAM: Motion Parallax & Monocular Triangulation</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              950: '#020617',
+              900: '#0f172a',
+              800: '#1e293b',
+              700: '#334155',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, sans-serif;
+      overscroll-behavior: none;
+    }
+
+    /* Custom sleek range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #334155;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 9999px;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+      margin-top: -6px;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #7dd3fc;
+    }
+    input[type="range"]:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    input[type="range"]:disabled::-webkit-slider-thumb {
+      background: #64748b;
+      box-shadow: none;
+    }
+
+    /* Custom scrollbar for sidebar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-900 text-slate-100 antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Top Header -->
+  <header class="border-b border-slate-800 bg-slate-950/70 backdrop-blur-md px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500/20 to-indigo-500/20 border border-sky-500/30 flex items-center justify-center text-sky-400">
+        <!-- Camera / Triangulation Icon -->
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">
+          Monocular Visual SLAM: Motion Parallax &amp; Triangulation
+        </h1>
+        <p class="text-xs text-slate-400">
+          Interactive 2D geometry demo &mdash; drag landmarks on the canvas to test depth observability
+        </p>
+      </div>
+    </div>
+
+    <!-- Live Status Badge in Header -->
+    <div id="statusBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all duration-200 bg-emerald-500/10 text-emerald-300 border-emerald-500/30">
+      <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span id="statusText">Triangulation Valid (Depth Observable)</span>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 sm:p-5 max-w-[1800px] w-full mx-auto">
+
+    <!-- Left / Main Visual Column (8 cols on lg) -->
+    <section class="lg:col-span-8 flex flex-col gap-4 min-w-0">
+
+      <!-- Primary Canvas: Top-Down 2D World View -->
+      <div class="relative flex-1 min-h-[380px] sm:min-h-[460px] bg-slate-950 rounded-2xl border border-slate-800 shadow-2xl overflow-hidden flex flex-col">
+        <!-- Canvas Header Overlay -->
+        <div class="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+          <div class="inline-flex items-center gap-2 bg-slate-900/85 backdrop-blur-md border border-slate-700/80 px-3 py-1.5 rounded-xl text-xs font-medium text-slate-200 shadow-lg">
+            <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+            Top-Down 2D World View (X–Z Plane)
+          </div>
+          <div class="inline-flex items-center gap-3 bg-slate-900/85 backdrop-blur-md border border-slate-700/80 px-3 py-1.5 rounded-xl text-[11px] text-slate-300 shadow-lg">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Near</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Mid</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> Far</span>
+            <span class="hidden sm:inline text-slate-500">|</span>
+            <span class="hidden sm:inline text-slate-400">Drag points to move</span>
+          </div>
+        </div>
+
+        <!-- World Canvas -->
+        <canvas id="worldCanvas" class="w-full h-full block touch-none cursor-grab active:cursor-grabbing"></canvas>
+      </div>
+
+      <!-- 1D Camera Sensor / Retina View (Optical Flow Strip) -->
+      <div class="bg-slate-800/80 rounded-2xl border border-slate-700/80 p-3.5 sm:p-4 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div class="flex items-center gap-2">
+            <h2 class="text-xs sm:text-sm font-semibold text-white tracking-wide uppercase">
+              1D Camera Sensor / Retina View
+            </h2>
+            <span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-900 text-slate-400 border border-slate-700 font-mono">
+              Optical Flow (&Delta;u)
+            </span>
+          </div>
+          <div class="flex items-center gap-4 text-[11px] text-slate-400">
+            <span class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full border-2 border-dashed border-slate-400 inline-block"></span>
+              Pose 1 (Keyframe)
+            </span>
+            <span class="flex items-center gap-1.5">
+              <span class="w-3 h-3 rounded-full bg-slate-200 inline-block"></span>
+              Pose 2 (Current)
+            </span>
+          </div>
+        </div>
+        <div class="relative h-[108px] w-full bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
+          <canvas id="sensorCanvas" class="w-full h-full block"></canvas>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Right Sidebar: Controls & Live SLAM Telemetry (4 cols on lg) -->
+    <aside class="lg:col-span-4 flex flex-col gap-4 min-w-0">
+
+      <!-- Motion Controls Card -->
+      <div class="bg-slate-800/90 rounded-2xl border border-slate-700/80 p-4 shadow-xl flex flex-col gap-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+            Camera Motion Mode
+          </label>
+          <!-- Segmented Control -->
+          <div class="grid grid-cols-3 gap-1 p-1 bg-slate-900 rounded-xl border border-slate-700/80" role="group">
+            <button id="modeTranslate" data-mode="translate" class="mode-btn px-2 py-2 rounded-lg text-xs font-semibold transition-all text-center bg-sky-500 text-slate-950 shadow">
+              Translation
+            </button>
+            <button id="modeRotate" data-mode="rotate" class="mode-btn px-2 py-2 rounded-lg text-xs font-semibold transition-all text-center text-slate-300 hover:text-white hover:bg-slate-800">
+              Pure Rotation
+            </button>
+            <button id="modeFree" data-mode="free" class="mode-btn px-2 py-2 rounded-lg text-xs font-semibold transition-all text-center text-slate-300 hover:text-white hover:bg-slate-800">
+              Free (T + R)
+            </button>
+          </div>
+        </div>
+
+        <!-- Sliders -->
+        <div class="space-y-3.5">
+          <!-- Lateral Translation Slider -->
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-medium text-slate-200">Lateral Translation (Baseline <span class="font-mono text-sky-400">b</span>)</span>
+              <span id="txValue" class="font-mono font-semibold text-sky-300 bg-slate-900 px-2 py-0.5 rounded-md border border-slate-700">1.50 m</span>
+            </div>
+            <input id="txSlider" type="range" min="-2.5" max="2.5" step="0.02" value="1.5" class="w-full" />
+            <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-0.5">
+              <span>-2.5 m</span>
+              <span>0 m</span>
+              <span>+2.5 m</span>
+            </div>
+          </div>
+
+          <!-- Camera Rotation Slider -->
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-medium text-slate-200">Camera Rotation (<span class="font-mono text-amber-400">&theta;</span>)</span>
+              <span id="thetaValue" class="font-mono font-semibold text-amber-300 bg-slate-900 px-2 py-0.5 rounded-md border border-slate-700">0.0&deg;</span>
+            </div>
+            <input id="thetaSlider" type="range" min="-35" max="35" step="0.5" value="0" class="w-full" />
+            <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-0.5">
+              <span>-35&deg;</span>
+              <span>0&deg;</span>
+              <span>+35&deg;</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Owl Peering / Fixation Toggle (Active in Translation mode) -->
+        <label id="fixateWrapper" class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-900/70 border border-slate-700/70 cursor-pointer hover:border-slate-600 transition-colors">
+          <div>
+            <div class="text-xs font-semibold text-slate-200">Fixate Gaze on Mid Landmark</div>
+            <div class="text-[11px] text-slate-400">Simulates barn owl / locust peering while translating</div>
+          </div>
+          <input id="fixateToggle" type="checkbox" class="w-4 h-4 accent-sky-500 rounded cursor-pointer" />
+        </label>
+
+        <!-- Pedagogical Action Buttons -->
+        <div class="grid grid-cols-2 gap-2">
+          <button id="playBtn" class="col-span-2 flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs transition-all shadow-lg shadow-sky-500/20 active:scale-[0.98]">
+            <svg id="playIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <span id="playBtnText">Play Auto-Sway</span>
+          </button>
+
+          <button id="alignRayBtn" class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 border border-indigo-500/30 font-semibold text-xs transition-all active:scale-[0.98]">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="20" x2="20" y2="4"></line>
+              <circle cx="8" cy="16" r="2"></circle>
+              <circle cx="12" cy="12" r="2"></circle>
+              <circle cx="16" cy="8" r="2"></circle>
+            </svg>
+            Align Single Ray
+          </button>
+
+          <button id="resetBtn" class="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-slate-700/60 hover:bg-slate-700 text-slate-200 border border-slate-600/60 font-semibold text-xs transition-all active:scale-[0.98]">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+              <path d="M3 3v5h5"></path>
+            </svg>
+            Reset Scene
+          </button>
+        </div>
+
+        <!-- Display Toggles -->
+        <div class="pt-2 border-t border-slate-700/70 space-y-2">
+          <label class="flex items-center justify-between text-xs text-slate-300 cursor-pointer">
+            <span>Show Triangulation Uncertainty (&plusmn;1.5&deg;)</span>
+            <input id="uncertaintyToggle" type="checkbox" checked class="w-4 h-4 accent-sky-500 rounded cursor-pointer" />
+          </label>
+          <label class="flex items-center justify-between text-xs text-slate-300 cursor-pointer">
+            <span>Show Optical Flow Values (&Delta;u)</span>
+            <input id="flowLabelsToggle" type="checkbox" checked class="w-4 h-4 accent-sky-500 rounded cursor-pointer" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Live Telemetry & Landmark Table Card -->
+      <div class="bg-slate-800/90 rounded-2xl border border-slate-700/80 p-4 shadow-xl flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Live SLAM Telemetry
+          </h2>
+          <div class="flex items-center gap-3 font-mono text-xs">
+            <span class="text-slate-400">b: <strong id="telBaseline" class="text-sky-300">1.50m</strong></span>
+            <span class="text-slate-400">&Delta;&theta;: <strong id="telRotation" class="text-amber-300">0.0&deg;</strong></span>
+          </div>
+        </div>
+
+        <!-- Compact Landmark Table -->
+        <div class="overflow-x-auto rounded-xl border border-slate-700/70 bg-slate-900/70">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-700/80 text-[10px] uppercase tracking-wider text-slate-400 bg-slate-900">
+                <th class="py-2 px-2.5 font-semibold">Point</th>
+                <th class="py-2 px-2 font-semibold text-right">Depth Z</th>
+                <th class="py-2 px-2 font-semibold text-right">Parallax</th>
+                <th class="py-2 px-2 font-semibold text-right">Flow &Delta;u</th>
+                <th class="py-2 px-2.5 font-semibold text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody id="telemetryBody" class="divide-y divide-slate-800 font-mono text-[11px]">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Dynamic Lecture Takeaway Callout -->
+        <div id="takeawayBox" class="p-3 rounded-xl bg-sky-500/10 border border-sky-500/25 text-xs leading-relaxed text-sky-100">
+          <div class="font-semibold text-sky-300 mb-0.5 flex items-center gap-1.5">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="16" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12.01" y2="8"></line>
+            </svg>
+            Lecture Takeaway
+          </div>
+          <p id="takeawayText" class="text-slate-300">
+            Camera translation creates a nonzero baseline <strong>b</strong>, causing nearby landmarks to sweep faster across the sensor than distant ones (motion parallax) so rays intersect at unique depths.
+          </p>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <script>
+    /**
+     * Visual SLAM: Motion Parallax & Monocular Triangulation
+     * Self-contained 2D geometry engine + HiDPI HTML5 Canvas renderer.
+     */
+    (function () {
+      // =========================================================================
+      // 1. CONFIGURATION & STATE
+      // =========================================================================
+      const CAMERA_FOV_DEG = 70;
+      const SENSOR_WIDTH_PX = 600; // Virtual 1D sensor width in pixels (-300 to +300)
+      const FOCAL_LENGTH_PX = (SENSOR_WIDTH_PX / 2) / Math.tan((CAMERA_FOV_DEG * Math.PI / 180) / 2);
+      const UNCERTAINTY_HALF_ANGLE_RAD = (1.5 * Math.PI) / 180; // ±1.5 degrees
+
+      const DEFAULT_LANDMARKS = [
+        { id: 'near', label: 'Near', x: -0.9, z: 2.6, color: '#f43f5e', glow: 'rgba(244, 63, 94, 0.35)' },
+        { id: 'mid',  label: 'Mid',  x:  0.3, z: 5.2, color: '#f59e0b', glow: 'rgba(245, 158, 11, 0.35)' },
+        { id: 'far',  label: 'Far',  x:  1.4, z: 8.4, color: '#38bdf8', glow: 'rgba(56, 189, 248, 0.35)' }
+      ];
+
+      const state = {
+        mode: 'translate', // 'translate' | 'rotate' | 'free'
+        tx: 1.5,           // Pose 2 X position in meters (Pose 1 is at x=0, z=0)
+        thetaDeg: 0,       // Pose 2 rotation in degrees (0 = looking along +Z, positive = right/CW)
+        fixateMid: false,  // Owl/locust peering mode in translation
+        showUncertainty: true,
+        showFlowLabels: true,
+        isPlaying: false,
+        animPhase: 0,
+        lastTimestamp: 0,
+        landmarks: DEFAULT_LANDMARKS.map(l => ({ ...l })),
+        draggingId: null,
+        hoveringId: null
+      };
+
+      // World viewport mapping (computed dynamically on resize)
+      const view = {
+        scale: 50,       // pixels per meter
+        originX: 0,      // canvas px for world X = 0
+        originY: 0,      // canvas px for world Z = 0
+        width: 0,
+        height: 0
+      };
+
+      // =========================================================================
+      // 2. DOM ELEMENTS
+      // =========================================================================
+      const worldCanvas = document.getElementById('worldCanvas');
+      const worldCtx = worldCanvas.getContext('2d');
+      const sensorCanvas = document.getElementById('sensorCanvas');
+      const sensorCtx = sensorCanvas.getContext('2d');
+
+      const modeBtns = document.querySelectorAll('.mode-btn');
+      const txSlider = document.getElementById('txSlider');
+      const thetaSlider = document.getElementById('thetaSlider');
+      const txValue = document.getElementById('txValue');
+      const thetaValue = document.getElementById('thetaValue');
+      const fixateToggle = document.getElementById('fixateToggle');
+      const fixateWrapper = document.getElementById('fixateWrapper');
+      const uncertaintyToggle = document.getElementById('uncertaintyToggle');
+      const flowLabelsToggle = document.getElementById('flowLabelsToggle');
+
+      const playBtn = document.getElementById('playBtn');
+      const playBtnText = document.getElementById('playBtnText');
+      const playIcon = document.getElementById('playIcon');
+      const alignRayBtn = document.getElementById('alignRayBtn');
+      const resetBtn = document.getElementById('resetBtn');
+
+      const statusBadge = document.getElementById('statusBadge');
+      const statusDot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+      const telBaseline = document.getElementById('telBaseline');
+      const telRotation = document.getElementById('telRotation');
+      const telemetryBody = document.getElementById('telemetryBody');
+      const takeawayBox = document.getElementById('takeawayBox');
+      const takeawayText = document.getElementById('takeawayText');
+
+      // =========================================================================
+      // 3. GEOMETRY & PROJECTION MATH
+      // =========================================================================
+      function degToRad(deg) {
+        return (deg * Math.PI) / 180;
+      }
+
+      function radToDeg(rad) {
+        return (rad * 180) / Math.PI;
+      }
+
+      function getEffectiveThetaRad() {
+        if (state.mode === 'translate' && state.fixateMid) {
+          const mid = state.landmarks[1];
+          // Angle from Pose 2 (tx, 0) to Mid landmark (mid.x, mid.z)
+          return Math.atan2(mid.x - state.tx, Math.max(0.2, mid.z));
+        }
+        return degToRad(state.thetaDeg);
+      }
+
+      /**
+       * Project a 2D world point (wx, wz) into a 1D pinhole camera at (cx, cz)
+       * oriented at angle thetaRad (0 = +Z, positive = clockwise towards +X).
+       */
+      function projectPoint(wx, wz, cx, cz, thetaRad) {
+        const dx = wx - cx;
+        const dz = wz - cz;
+        const cosT = Math.cos(thetaRad);
+        const sinT = Math.sin(thetaRad);
+
+        // Camera frame: +zc along optical axis, +xc to the right
+        const xc = dx * cosT - dz * sinT;
+        const zc = dx * sinT + dz * cosT;
+
+        if (zc <= 0.15) {
+          return { visible: false, u: null, zc, xc };
+        }
+
+        const u = (xc / zc) * FOCAL_LENGTH_PX;
+        const halfW = SENSOR_WIDTH_PX / 2;
+        const visible = u >= -halfW && u <= halfW;
+        return { visible, u, zc, xc };
+      }
+
+      /**
+       * Compute parallax angle (in degrees) between rays from C1(0,0) and C2(tx,0) to landmark P.
+       */
+      function computeParallaxDeg(lx, lz, tx) {
+        const v1x = lx;
+        const v1z = lz;
+        const v2x = lx - tx;
+        const v2z = lz;
+        const len1 = Math.hypot(v1x, v1z);
+        const len2 = Math.hypot(v2x, v2z);
+        if (len1 < 1e-6 || len2 < 1e-6) return 0;
+        const dot = (v1x * v2x + v1z * v2z) / (len1 * len2);
+        const clamped = Math.max(-1, Math.min(1, dot));
+        return radToDeg(Math.acos(clamped));
+      }
+
+      /**
+       * Sutherland-Hodgman polygon clipping against a single half-plane.
+       * Keeps points where (p - origin) . normal >= 0.
+       */
+      function clipPolygonHalfPlane(poly, ox, oz, nx, nz) {
+        if (!poly.length) return [];
+        const out = [];
+        for (let i = 0; i < poly.length; i++) {
+          const curr = poly[i];
+          const prev = poly[(i + poly.length - 1) % poly.length];
+          const currDist = (curr.x - ox) * nx + (curr.z - oz) * nz;
+          const prevDist = (prev.x - ox) * nx + (prev.z - oz) * nz;
+
+          const currIn = currDist >= -1e-7;
+          const prevIn = prevDist >= -1e-7;
+
+          if (currIn !== prevIn) {
+            const t = prevDist / (prevDist - currDist);
+            out.push({
+              x: prev.x + t * (curr.x - prev.x),
+              z: prev.z + t * (curr.z - prev.z)
+            });
+          }
+          if (currIn) {
+            out.push(curr);
+          }
+        }
+        return out;
+      }
+
+      /**
+       * Compute the 2D intersection polygon of two angular uncertainty wedges
+       * originating from C1(0,0) and C2(tx,0) around a landmark P(lx, lz).
+       */
+      function computeUncertaintyIntersection(lx, lz, tx) {
+        // Large world bounding box to start clipping
+        let poly = [
+          { x: -20, z: 0.05 },
+          { x:  20, z: 0.05 },
+          { x:  20, z: 25 },
+          { x: -20, z: 25 }
+        ];
+
+        const cameras = [
+          { cx: 0, cz: 0 },
+          { cx: tx, cz: 0 }
+        ];
+
+        for (const cam of cameras) {
+          const baseAngle = Math.atan2(lz - cam.cz, lx - cam.cx);
+          const aMin = baseAngle - UNCERTAINTY_HALF_ANGLE_RAD;
+          const aMax = baseAngle + UNCERTAINTY_HALF_ANGLE_RAD;
+
+          // Left-hand normal for ray aMin (points inward towards baseAngle)
+          const nMinX = -Math.sin(aMin);
+          const nMinZ =  Math.cos(aMin);
+          poly = clipPolygonHalfPlane(poly, cam.cx, cam.cz, nMinX, nMinZ);
+
+          // Right-hand normal for ray aMax (points inward towards baseAngle)
+          const nMaxX =  Math.sin(aMax);
+          const nMaxZ = -Math.cos(aMax);
+          poly = clipPolygonHalfPlane(poly, cam.cx, cam.cz, nMaxX, nMaxZ);
+        }
+
+        return poly;
+      }
+
+      // =========================================================================
+      // 4. COORDINATE TRANSFORMS (WORLD <-> CANVAS)
+      // =========================================================================
+      function worldToCanvas(wx, wz) {
+        return {
+          x: view.originX + wx * view.scale,
+          y: view.originY - wz * view.scale
+        };
+      }
+
+      function canvasToWorld(px, py) {
+        return {
+          x: (px - view.originX) / view.scale,
+          z: (view.originY - py) / view.scale
+        };
+      }
+
+      function resizeCanvases() {
+        const dpr = window.devicePixelRatio || 1;
+
+        // World canvas
+        const wRect = worldCanvas.parentElement.getBoundingClientRect();
+        worldCanvas.width = Math.round(wRect.width * dpr);
+        worldCanvas.height = Math.round(wRect.height * dpr);
+        worldCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        view.width = wRect.width;
+        view.height = wRect.height;
+
+        // Fit X in [-5.5, 5.5] and Z in [-1.4, 10.4] with 1:1 aspect ratio
+        const scaleX = view.width / 11.2;
+        const scaleZ = view.height / 11.8;
+        view.scale = Math.min(scaleX, scaleZ);
+        view.originX = view.width / 2;
+        view.originY = view.height - 1.45 * view.scale;
+
+        // Sensor canvas
+        const sRect = sensorCanvas.parentElement.getBoundingClientRect();
+        sensorCanvas.width = Math.round(sRect.width * dpr);
+        sensorCanvas.height = Math.round(sRect.height * dpr);
+        sensorCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      // =========================================================================
+      // 5. DRAWING: TOP-DOWN 2D WORLD VIEW
+      // =========================================================================
+      function drawGrid(ctx) {
+        ctx.save();
+        const minX = Math.floor(canvasToWorld(0, 0).x) - 1;
+        const maxX = Math.ceil(canvasToWorld(view.width, 0).x) + 1;
+        const maxZ = Math.ceil(canvasToWorld(0, 0).z) + 1;
+        const minZ = Math.floor(canvasToWorld(0, view.height).z) - 1;
+
+        // Subtle 1m grid lines
+        ctx.lineWidth = 1;
+        for (let x = minX; x <= maxX; x++) {
+          const p = worldToCanvas(x, 0);
+          ctx.strokeStyle = x === 0 ? 'rgba(148, 163, 184, 0.22)' : 'rgba(51, 65, 85, 0.35)';
+          ctx.beginPath();
+          ctx.moveTo(p.x, 0);
+          ctx.lineTo(p.x, view.height);
+          ctx.stroke();
+
+          // X axis labels near bottom
+          if (x !== 0 && x % 2 === 0) {
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.5)';
+            ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${x}m`, p.x, view.originY + 18);
+          }
+        }
+
+        for (let z = minZ; z <= maxZ; z++) {
+          const p = worldToCanvas(0, z);
+          ctx.strokeStyle = z === 0 ? 'rgba(148, 163, 184, 0.28)' : 'rgba(51, 65, 85, 0.35)';
+          ctx.beginPath();
+          ctx.moveTo(0, p.y);
+          ctx.lineTo(view.width, p.y);
+          ctx.stroke();
+
+          // Z depth labels along left edge
+          if (z > 0 && z % 2 === 0) {
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.5)';
+            ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText(`Z=${z}m`, 10, p.y - 4);
+          }
+        }
+        ctx.restore();
+      }
+
+      /**
+       * Draw a 2D camera frustum (optical center, FOV cone, image plane, optical axis).
+       */
+      function drawCamera(ctx, cx, cz, thetaRad, options) {
+        const { isGhost, label, accentColor } = options;
+        const pos = worldToCanvas(cx, cz);
+        const halfFov = degToRad(CAMERA_FOV_DEG / 2);
+        const frustumLen = 10.5; // meters
+        const imgPlaneDist = 0.65; // meters in front of optical center
+        const imgHalfW = imgPlaneDist * Math.tan(halfFov);
+
+        ctx.save();
+
+        // Compute world corners of FOV cone
+        const leftAngle = thetaRad - halfFov;
+        const rightAngle = thetaRad + halfFov;
+
+        const pLeftFar = worldToCanvas(
+          cx + frustumLen * Math.sin(leftAngle),
+          cz + frustumLen * Math.cos(leftAngle)
+        );
+        const pRightFar = worldToCanvas(
+          cx + frustumLen * Math.sin(rightAngle),
+          cz + frustumLen * Math.cos(rightAngle)
+        );
+
+        // Subtle FOV fill
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+        ctx.lineTo(pLeftFar.x, pLeftFar.y);
+        ctx.lineTo(pRightFar.x, pRightFar.y);
+        ctx.closePath();
+        ctx.fillStyle = isGhost ? 'rgba(148, 163, 184, 0.035)' : 'rgba(56, 189, 248, 0.055)';
+        ctx.fill();
+
+        // FOV boundary lines
+        ctx.beginPath();
+        ctx.moveTo(pLeftFar.x, pLeftFar.y);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.lineTo(pRightFar.x, pRightFar.y);
+        ctx.strokeStyle = isGhost ? 'rgba(148, 163, 184, 0.25)' : 'rgba(56, 189, 248, 0.35)';
+        ctx.lineWidth = isGhost ? 1 : 1.5;
+        if (isGhost) ctx.setLineDash([5, 5]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Optical axis (only for solid camera)
+        if (!isGhost) {
+          const pAxis = worldToCanvas(
+            cx + 2.2 * Math.sin(thetaRad),
+            cz + 2.2 * Math.cos(thetaRad)
+          );
+          ctx.beginPath();
+          ctx.moveTo(pos.x, pos.y);
+          ctx.lineTo(pAxis.x, pAxis.y);
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3, 4]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Image plane segment in front of camera
+        const cosT = Math.cos(thetaRad);
+        const sinT = Math.sin(thetaRad);
+        const ipCenterX = cx + imgPlaneDist * sinT;
+        const ipCenterZ = cz + imgPlaneDist * cosT;
+        const pImgL = worldToCanvas(ipCenterX - imgHalfW * cosT, ipCenterZ + imgHalfW * sinT);
+        const pImgR = worldToCanvas(ipCenterX + imgHalfW * cosT, ipCenterZ - imgHalfW * sinT);
+
+        ctx.beginPath();
+        ctx.moveTo(pImgL.x, pImgL.y);
+        ctx.lineTo(pImgR.x, pImgR.y);
+        ctx.strokeStyle = isGhost ? 'rgba(148, 163, 184, 0.55)' : accentColor;
+        ctx.lineWidth = isGhost ? 2 : 3;
+        if (isGhost) ctx.setLineDash([4, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Camera optical center dot
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, isGhost ? 5 : 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = isGhost ? '#0f172a' : accentColor;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = isGhost ? '#94a3b8' : '#0f172a';
+        ctx.stroke();
+
+        // Label (C1 or C2)
+        ctx.fillStyle = isGhost ? '#94a3b8' : '#f8fafc';
+        ctx.font = '600 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, pos.x, pos.y + 22);
+
+        ctx.restore();
+      }
+
+      /**
+       * Draw the Baseline vector b between C1(0,0) and C2(tx,0).
+       */
+      function drawBaseline(ctx, tx) {
+        if (Math.abs(tx) < 0.05) return;
+        const p1 = worldToCanvas(0, 0);
+        const p2 = worldToCanvas(tx, 0);
+        const y = p1.y;
+
+        ctx.save();
+        ctx.strokeStyle = '#34d399';
+        ctx.fillStyle = '#34d399';
+        ctx.lineWidth = 2.5;
+
+        ctx.beginPath();
+        ctx.moveTo(p1.x, y);
+        ctx.lineTo(p2.x, y);
+        ctx.stroke();
+
+        // Arrowhead at C2
+        const dir = tx > 0 ? 1 : -1;
+        const tipX = p2.x - dir * 8;
+        ctx.beginPath();
+        ctx.moveTo(p2.x - dir * 7, y);
+        ctx.lineTo(tipX - dir * 7, y - 5);
+        ctx.lineTo(tipX - dir * 7, y + 5);
+        ctx.closePath();
+        ctx.fill();
+
+        // Baseline pill label
+        const midX = (p1.x + p2.x) / 2;
+        const text = `b = ${Math.abs(tx).toFixed(2)}m`;
+        ctx.font = '600 11px "JetBrains Mono", monospace';
+        const tw = ctx.measureText(text).width;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        ctx.beginPath();
+        ctx.roundRect(midX - tw / 2 - 6, y - 26, tw + 12, 18, 6);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.5)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = '#6ee7b7';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, midX, y - 17);
+        ctx.restore();
+      }
+
+      /**
+       * Draw a single angular uncertainty wedge from camera (cx, cz) through landmark (lx, lz).
+       */
+      function drawUncertaintyWedge(ctx, cx, cz, lx, lz, color) {
+        const baseAngle = Math.atan2(lz - cz, lx - cx);
+        const a1 = baseAngle - UNCERTAINTY_HALF_ANGLE_RAD;
+        const a2 = baseAngle + UNCERTAINTY_HALF_ANGLE_RAD;
+        const len = 18; // extend far across viewport
+
+        const p0 = worldToCanvas(cx, cz);
+        const p1 = worldToCanvas(cx + len * Math.cos(a1), cz + len * Math.sin(a1));
+        const p2 = worldToCanvas(cx + len * Math.cos(a2), cz + len * Math.sin(a2));
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.globalAlpha = 0.07;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawWorld() {
+        const ctx = worldCtx;
+        ctx.clearRect(0, 0, view.width, view.height);
+
+        drawGrid(ctx);
+
+        const theta2 = getEffectiveThetaRad();
+        const hasBaseline = Math.abs(state.tx) > 0.05;
+
+        // 1. Draw Cameras (Pose 1 ghosted, Pose 2 solid)
+        drawCamera(ctx, 0, 0, 0, {
+          isGhost: true,
+          label: 'C₁ (Pose 1)',
+          accentColor: '#94a3b8'
+        });
+
+        drawCamera(ctx, state.tx, 0, theta2, {
+          isGhost: false,
+          label: hasBaseline ? 'C₂ (Pose 2)' : 'C₁ = C₂',
+          accentColor: '#38bdf8'
+        });
+
+        // 2. Draw Uncertainty Cones & Exact Intersection Polygons (if toggled)
+        if (state.showUncertainty) {
+          for (const lm of state.landmarks) {
+            drawUncertaintyWedge(ctx, 0, 0, lm.x, lm.z, lm.color);
+            drawUncertaintyWedge(ctx, state.tx, 0, lm.x, lm.z, lm.color);
+
+            const interPoly = computeUncertaintyIntersection(lm.x, lm.z, state.tx);
+            if (interPoly.length >= 3) {
+              ctx.save();
+              ctx.beginPath();
+              const start = worldToCanvas(interPoly[0].x, interPoly[0].z);
+              ctx.moveTo(start.x, start.y);
+              for (let i = 1; i < interPoly.length; i++) {
+                const pt = worldToCanvas(interPoly[i].x, interPoly[i].z);
+                ctx.lineTo(pt.x, pt.y);
+              }
+              ctx.closePath();
+              ctx.fillStyle = lm.color;
+              ctx.globalAlpha = hasBaseline ? 0.28 : 0.14;
+              ctx.fill();
+              ctx.globalAlpha = hasBaseline ? 0.65 : 0.35;
+              ctx.strokeStyle = lm.color;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+        }
+
+        // 3. Draw Projection Rays from C1 (dashed) and C2 (solid)
+        const c1Pos = worldToCanvas(0, 0);
+        const c2Pos = worldToCanvas(state.tx, 0);
+
+        for (const lm of state.landmarks) {
+          const lmPos = worldToCanvas(lm.x, lm.z);
+
+          // Ray from C1 (dashed)
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(c1Pos.x, c1Pos.y);
+          ctx.lineTo(lmPos.x, lmPos.y);
+          ctx.strokeStyle = lm.color;
+          ctx.globalAlpha = 0.55;
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([5, 5]);
+          ctx.stroke();
+          ctx.restore();
+
+          // Ray from C2 (solid)
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(c2Pos.x, c2Pos.y);
+          ctx.lineTo(lmPos.x, lmPos.y);
+          ctx.strokeStyle = lm.color;
+          ctx.globalAlpha = 0.9;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 4. Draw Baseline Vector
+        drawBaseline(ctx, state.tx);
+
+        // 5. Draw Draggable Landmarks on Top
+        for (const lm of state.landmarks) {
+          const p = worldToCanvas(lm.x, lm.z);
+          const isActive = state.draggingId === lm.id || state.hoveringId === lm.id;
+
+          ctx.save();
+          // Outer glow ring
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, isActive ? 16 : 12, 0, Math.PI * 2);
+          ctx.fillStyle = lm.glow;
+          ctx.fill();
+
+          // Triangulation crosshair if baseline > 0
+          if (hasBaseline) {
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+            ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            ctx.moveTo(p.x - 11, p.y);
+            ctx.lineTo(p.x + 11, p.y);
+            ctx.moveTo(p.x, p.y - 11);
+            ctx.lineTo(p.x, p.y + 11);
+            ctx.stroke();
+          }
+
+          // Core circle
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, isActive ? 8 : 6.5, 0, Math.PI * 2);
+          ctx.fillStyle = lm.color;
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+
+          // Landmark label pill
+          const labelText = `${lm.label} (${lm.z.toFixed(1)}m)`;
+          ctx.font = '600 11px "Inter", sans-serif';
+          const tw = ctx.measureText(labelText).width;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+          ctx.beginPath();
+          ctx.roundRect(p.x + 12, p.y - 10, tw + 10, 20, 6);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(51, 65, 85, 0.9)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(labelText, p.x + 17, p.y);
+
+          ctx.restore();
+        }
+      }
+
+      // =========================================================================
+      // 6. DRAWING: 1D CAMERA SENSOR / RETINA VIEW (OPTICAL FLOW STRIP)
+      // =========================================================================
+      function drawSensor() {
+        const ctx = sensorCtx;
+        const w = sensorCanvas.clientWidth;
+        const h = sensorCanvas.clientHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        const padX = 36;
+        const usableW = w - padX * 2;
+        const halfSensor = SENSOR_WIDTH_PX / 2;
+
+        const uToX = (u) => padX + ((u + halfSensor) / SENSOR_WIDTH_PX) * usableW;
+
+        // Draw horizontal sensor axis & pixel ticks
+        const centerY = h / 2 + 2;
+        ctx.save();
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(padX, centerY);
+        ctx.lineTo(w - padX, centerY);
+        ctx.stroke();
+
+        // Ticks every 100px
+        ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#64748b';
+        ctx.textAlign = 'center';
+        for (let u = -300; u <= 300; u += 100) {
+          const x = uToX(u);
+          ctx.strokeStyle = u === 0 ? '#475569' : '#1e293b';
+          ctx.lineWidth = u === 0 ? 1.5 : 1;
+          ctx.beginPath();
+          ctx.moveTo(x, 12);
+          ctx.lineTo(x, h - 22);
+          ctx.stroke();
+
+          ctx.fillText(u === 0 ? '0 px' : `${u > 0 ? '+' : ''}${u}`, x, h - 7);
+        }
+        ctx.restore();
+
+        // Draw each landmark on its own subtle horizontal lane so overlapping arrows stay legible
+        const theta2 = getEffectiveThetaRad();
+        const laneOffsets = [-22, 0, 22]; // Near, Mid, Far vertical offsets
+
+        state.landmarks.forEach((lm, idx) => {
+          const p1 = projectPoint(lm.x, lm.z, 0, 0, 0);
+          const p2 = projectPoint(lm.x, lm.z, state.tx, 0, theta2);
+          const y = centerY + laneOffsets[idx];
+
+          // Subtle lane guide
+          ctx.save();
+          ctx.strokeStyle = 'rgba(51, 65, 85, 0.35)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padX, y);
+          ctx.lineTo(w - padX, y);
+          ctx.stroke();
+          ctx.restore();
+
+          const x1 = p1.visible ? uToX(p1.u) : null;
+          const x2 = p2.visible ? uToX(p2.u) : null;
+
+          // Optical flow arrow connecting Pose 1 -> Pose 2
+          if (x1 !== null && x2 !== null) {
+            const du = p2.u - p1.u;
+            if (Math.abs(x2 - x1) > 3) {
+              ctx.save();
+              ctx.strokeStyle = lm.color;
+              ctx.fillStyle = lm.color;
+              ctx.lineWidth = 2.5;
+              ctx.beginPath();
+              ctx.moveTo(x1, y);
+              ctx.lineTo(x2, y);
+              ctx.stroke();
+
+              // Arrowhead at x2
+              const dir = x2 > x1 ? 1 : -1;
+              ctx.beginPath();
+              ctx.moveTo(x2 - dir * 5, y);
+              ctx.lineTo(x2 - dir * 12, y - 4);
+              ctx.lineTo(x2 - dir * 12, y + 4);
+              ctx.closePath();
+              ctx.fill();
+
+              // Flow value label
+              if (state.showFlowLabels) {
+                const midX = (x1 + x2) / 2;
+                const sign = du >= 0 ? '+' : '';
+                const label = `${sign}${du.toFixed(0)}px`;
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                const tw = ctx.measureText(label).width;
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+                ctx.beginPath();
+                ctx.roundRect(midX - tw / 2 - 4, y - 16, tw + 8, 13, 4);
+                ctx.fill();
+                ctx.fillStyle = lm.color;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(label, midX, y - 9.5);
+              }
+              ctx.restore();
+            }
+          }
+
+          // Pose 1 marker (hollow dashed circle)
+          if (x1 !== null) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(x1, y, 5.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#0f172a';
+            ctx.fill();
+            ctx.strokeStyle = lm.color;
+            ctx.lineWidth = 2;
+            ctx.setLineDash([2.5, 2]);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Pose 2 marker (solid filled circle)
+          if (x2 !== null) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(x2, y, 6, 0, Math.PI * 2);
+            ctx.fillStyle = lm.color;
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.restore();
+          }
+        });
+      }
+
+      // =========================================================================
+      // 7. TELEMETRY & UI UPDATES
+      // =========================================================================
+      function updateTelemetry() {
+        const baseline = Math.abs(state.tx);
+        const theta2Rad = getEffectiveThetaRad();
+        const theta2Deg = radToDeg(theta2Rad);
+
+        // Update slider readouts
+        txValue.textContent = `${state.tx >= 0 ? '+' : ''}${state.tx.toFixed(2)} m`;
+        thetaValue.textContent = `${theta2Deg >= 0 ? '+' : ''}${theta2Deg.toFixed(1)}°`;
+        telBaseline.textContent = `${baseline.toFixed(2)}m`;
+        telRotation.textContent = `${theta2Deg >= 0 ? '+' : ''}${theta2Deg.toFixed(1)}°`;
+
+        // Update Status Badge & Takeaway
+        if (baseline >= 0.08) {
+          statusBadge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all duration-200 bg-emerald-500/10 text-emerald-300 border-emerald-500/30';
+          statusDot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+          statusText.textContent = 'Triangulation Valid (Depth Observable)';
+
+          takeawayBox.className = 'p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs leading-relaxed text-emerald-100';
+          if (state.mode === 'translate' && state.fixateMid) {
+            takeawayText.innerHTML = '<strong>Owl / Locust Peering:</strong> Translating while fixating keeps the Mid landmark centered (&Delta;u &approx; 0), while Near and Far landmarks shear in opposite directions—maximizing depth cues.';
+          } else {
+            takeawayText.innerHTML = '<strong>Motion Parallax Active:</strong> A nonzero baseline <strong>b</strong> causes nearer landmarks to produce much larger optical flow (&Delta;u) than distant ones, allowing rays to intersect cleanly.';
+          }
+        } else if (Math.abs(theta2Deg) >= 0.5) {
+          statusBadge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all duration-200 bg-rose-500/15 text-rose-300 border-rose-500/40';
+          statusDot.className = 'w-2 h-2 rounded-full bg-rose-400 animate-pulse';
+          statusText.textContent = 'Degenerate: Pure Rotation (b = 0, Depth Unobservable)';
+
+          takeawayBox.className = 'p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs leading-relaxed text-rose-100';
+          takeawayText.innerHTML = '<strong>Pure Rotation Degeneracy:</strong> With zero baseline (<strong>b = 0</strong>), rays from C<sub>1</sub> and C<sub>2</sub> are identical. Depth cannot be triangulated—points along the same ray shift identically on the sensor.';
+        } else {
+          statusBadge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all duration-200 bg-slate-800 text-slate-300 border-slate-700';
+          statusDot.className = 'w-2 h-2 rounded-full bg-slate-400';
+          statusText.textContent = 'Reference Pose (Move Camera to Observe)';
+
+          takeawayBox.className = 'p-3 rounded-xl bg-sky-500/10 border border-sky-500/25 text-xs leading-relaxed text-sky-100';
+          takeawayText.innerHTML = 'Pose 1 and Pose 2 coincide. Translate the camera laterally to generate motion parallax, or click <strong>Play Auto-Sway</strong>.';
+        }
+
+        // Update Landmark Telemetry Table
+        let rowsHtml = '';
+        for (const lm of state.landmarks) {
+          const p1 = projectPoint(lm.x, lm.z, 0, 0, 0);
+          const p2 = projectPoint(lm.x, lm.z, state.tx, 0, theta2Rad);
+          const parallax = computeParallaxDeg(lm.x, lm.z, state.tx);
+
+          let flowStr = 'OOV';
+          if (p1.visible && p2.visible) {
+            const du = p2.u - p1.u;
+            flowStr = `${du >= 0 ? '+' : ''}${du.toFixed(0)}px`;
+          }
+
+          let statusHtml = '';
+          if (!p1.visible || !p2.visible) {
+            statusHtml = '<span class="text-slate-500">Out of FOV</span>';
+          } else if (baseline < 0.08) {
+            statusHtml = '<span class="text-rose-400 font-semibold">Unobservable</span>';
+          } else if (parallax < 3.0) {
+            statusHtml = '<span class="text-amber-400">Low Parallax</span>';
+          } else {
+            statusHtml = '<span class="text-emerald-400 font-semibold">Triangulated</span>';
+          }
+
+          rowsHtml += `
+            <tr class="hover:bg-slate-800/60 transition-colors">
+              <td class="py-2 px-2.5 font-sans font-semibold text-slate-200 flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${lm.color}"></span>
+                ${lm.label}
+              </td>
+              <td class="py-2 px-2 text-right text-slate-300">${lm.z.toFixed(1)}m</td>
+              <td class="py-2 px-2 text-right ${parallax >= 3 ? 'text-emerald-300' : 'text-slate-400'}">${parallax.toFixed(1)}&deg;</td>
+              <td class="py-2 px-2 text-right text-slate-200">${flowStr}</td>
+              <td class="py-2 px-2.5 text-right font-sans text-[11px]">${statusHtml}</td>
+            </tr>
+          `;
+        }
+        telemetryBody.innerHTML = rowsHtml;
+      }
+
+      function renderAll() {
+        drawWorld();
+        drawSensor();
+        updateTelemetry();
+      }
+
+      // =========================================================================
+      // 8. MODE & CONTROL HANDLERS
+      // =========================================================================
+      function setMode(newMode) {
+        state.mode = newMode;
+
+        modeBtns.forEach(btn => {
+          const active = btn.dataset.mode === newMode;
+          btn.className = active
+            ? 'mode-btn px-2 py-2 rounded-lg text-xs font-semibold transition-all text-center bg-sky-500 text-slate-950 shadow'
+            : 'mode-btn px-2 py-2 rounded-lg text-xs font-semibold transition-all text-center text-slate-300 hover:text-white hover:bg-slate-800';
+        });
+
+        if (newMode === 'translate') {
+          state.thetaDeg = 0;
+          thetaSlider.value = 0;
+          txSlider.disabled = false;
+          thetaSlider.disabled = true;
+          fixateWrapper.classList.remove('opacity-40', 'pointer-events-none');
+          if (Math.abs(state.tx) < 0.05 && !state.isPlaying) {
+            state.tx = 1.5;
+            txSlider.value = 1.5;
+          }
+        } else if (newMode === 'rotate') {
+          state.tx = 0;
+          txSlider.value = 0;
+          txSlider.disabled = true;
+          thetaSlider.disabled = false;
+          fixateWrapper.classList.add('opacity-40', 'pointer-events-none');
+          if (Math.abs(state.thetaDeg) < 0.5 && !state.isPlaying) {
+            state.thetaDeg = 18;
+            thetaSlider.value = 18;
+          }
+        } else {
+          // Free mode
+          txSlider.disabled = false;
+          thetaSlider.disabled = false;
+          fixateWrapper.classList.add('opacity-40', 'pointer-events-none');
+        }
+
+        renderAll();
+      }
+
+      modeBtns.forEach(btn => {
+        btn.addEventListener('click', () => setMode(btn.dataset.mode));
+      });
+
+      txSlider.addEventListener('input', (e) => {
+        state.tx = parseFloat(e.target.value);
+        renderAll();
+      });
+
+      thetaSlider.addEventListener('input', (e) => {
+        state.thetaDeg = parseFloat(e.target.value);
+        renderAll();
+      });
+
+      fixateToggle.addEventListener('change', (e) => {
+        state.fixateMid = e.target.checked;
+        renderAll();
+      });
+
+      uncertaintyToggle.addEventListener('change', (e) => {
+        state.showUncertainty = e.target.checked;
+        renderAll();
+      });
+
+      flowLabelsToggle.addEventListener('change', (e) => {
+        state.showFlowLabels = e.target.checked;
+        renderAll();
+      });
+
+      // Play / Pause Auto-Sway
+      playBtn.addEventListener('click', () => {
+        state.isPlaying = !state.isPlaying;
+        if (state.isPlaying) {
+          playBtnText.textContent = 'Pause Auto-Sway';
+          playIcon.innerHTML = '<rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect>';
+          playBtn.classList.replace('bg-sky-500', 'bg-amber-400');
+          playBtn.classList.replace('hover:bg-sky-400', 'hover:bg-amber-300');
+          state.lastTimestamp = performance.now();
+        } else {
+          playBtnText.textContent = 'Play Auto-Sway';
+          playIcon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"></polygon>';
+          playBtn.classList.replace('bg-amber-400', 'bg-sky-500');
+          playBtn.classList.replace('hover:bg-amber-300', 'hover:bg-sky-400');
+        }
+      });
+
+      // Align Along Single Ray Preset (Killer Pedagogical Demo!)
+      alignRayBtn.addEventListener('click', () => {
+        // Place all 3 landmarks along a single ray from C1(0,0) at ~12 degrees right
+        const slope = Math.tan(degToRad(10));
+        state.landmarks[0].z = 2.6; state.landmarks[0].x = 2.6 * slope;
+        state.landmarks[1].z = 5.4; state.landmarks[1].x = 5.4 * slope;
+        state.landmarks[2].z = 8.4; state.landmarks[2].x = 8.4 * slope;
+        renderAll();
+      });
+
+      // Reset Scene
+      resetBtn.addEventListener('click', () => {
+        state.landmarks = DEFAULT_LANDMARKS.map(l => ({ ...l }));
+        state.fixateMid = false;
+        fixateToggle.checked = false;
+        state.tx = 1.5;
+        state.thetaDeg = 0;
+        txSlider.value = 1.5;
+        thetaSlider.value = 0;
+        setMode('translate');
+      });
+
+      // =========================================================================
+      // 9. POINTER DRAGGING FOR LANDMARKS (MOUSE & TOUCH)
+      // =========================================================================
+      function getPointerCanvasCoords(evt) {
+        const rect = worldCanvas.getBoundingClientRect();
+        return {
+          x: evt.clientX - rect.left,
+          y: evt.clientY - rect.top
+        };
+      }
+
+      function findHitLandmark(px, py) {
+        const hitRadius = 22; // generous touch/mouse hit target
+        for (const lm of state.landmarks) {
+          const pos = worldToCanvas(lm.x, lm.z);
+          if (Math.hypot(pos.x - px, pos.y - py) <= hitRadius) {
+            return lm.id;
+          }
+        }
+        return null;
+      }
+
+      worldCanvas.addEventListener('pointerdown', (e) => {
+        const pt = getPointerCanvasCoords(e);
+        const hit = findHitLandmark(pt.x, pt.y);
+        if (hit) {
+          state.draggingId = hit;
+          worldCanvas.setPointerCapture(e.pointerId);
+          renderAll();
+        }
+      });
+
+      worldCanvas.addEventListener('pointermove', (e) => {
+        const pt = getPointerCanvasCoords(e);
+        if (state.draggingId) {
+          const worldPt = canvasToWorld(pt.x, pt.y);
+          const lm = state.landmarks.find(l => l.id === state.draggingId);
+          if (lm) {
+            // Clamp inside sensible world bounds
+            lm.x = Math.max(-4.8, Math.min(4.8, worldPt.x));
+            lm.z = Math.max(1.2, Math.min(9.8, worldPt.z));
+            renderAll();
+          }
+        } else {
+          const hit = findHitLandmark(pt.x, pt.y);
+          if (hit !== state.hoveringId) {
+            state.hoveringId = hit;
+            worldCanvas.style.cursor = hit ? 'grab' : 'default';
+            renderAll();
+          }
+        }
+      });
+
+      function endDrag(e) {
+        if (state.draggingId) {
+          state.draggingId = null;
+          renderAll();
+        }
+      }
+      worldCanvas.addEventListener('pointerup', endDrag);
+      worldCanvas.addEventListener('pointercancel', endDrag);
+
+      // =========================================================================
+      // 10. ANIMATION LOOP & INITIALIZATION
+      // =========================================================================
+      function animate(timestamp) {
+        if (state.isPlaying) {
+          const dt = Math.min(0.05, (timestamp - state.lastTimestamp) / 1000);
+          state.lastTimestamp = timestamp;
+          state.animPhase += dt * 1.4; // smooth sinusoidal frequency
+
+          if (state.mode === 'translate') {
+            state.tx = Math.sin(state.animPhase) * 2.1;
+            txSlider.value = state.tx.toFixed(2);
+          } else if (state.mode === 'rotate') {
+            state.thetaDeg = Math.sin(state.animPhase) * 24;
+            thetaSlider.value = state.thetaDeg.toFixed(1);
+          } else {
+            state.tx = Math.sin(state.animPhase) * 1.8;
+            state.thetaDeg = Math.cos(state.animPhase) * 16;
+            txSlider.value = state.tx.toFixed(2);
+            thetaSlider.value = state.thetaDeg.toFixed(1);
+          }
+          renderAll();
+        }
+        requestAnimationFrame(animate);
+      }
+
+      window.addEventListener('resize', () => {
+        resizeCanvases();
+        renderAll();
+      });
+
+      window.onload = function () {
+        resizeCanvases();
+        setMode('translate');
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
