@@ -617,6 +617,14 @@ Image credit: Recreated using Google Gemini based on an image by Dr John Oyekan
 
 ## Visual SLAM
 
+- 🤔❓Why do some animals (such as owls) move their head from side to side (_head bobbing_)?
+
+- [🎥 Video of owl doing _head bobbing_](https://www.youtube.com/shorts/rvdBBND2ygw)
+
+- By translating its head side-to-side, nearby objects sweep across its retina faster than distant ones. 
+
+- That translational baseline is the exact same reason a monocular SLAM system requires camera translation before it can triangulate 3D map points.
+
 - pinhole camera
 
 ![image](images/pinhole_camera.jpeg)
@@ -697,6 +705,8 @@ Image credit: Recreated using Google Gemini based on an image by Dr John Oyekan
 - motion model will be needed
 
 - 🚙 cars like _Waymo_ integrate cameras, radar (CANbus [Controller Area Network bus]) and other sensors to do `visual inertial odometry`
+
+- 🤔❓how can you _combine_ all of these sensor values?
 
 - you can then self-localise
 
