@@ -627,6 +627,8 @@ Image credit: Recreated using Google Gemini based on an image by Dr John Oyekan
 
 - [🎮 💡 🛠️ demo of how to use `parallax`](visual_slam_motion_parallax_triangulation.html)
 
+- you do not need to do this if your _lens_ has no defects
+
 - pinhole camera
 
 ![image](images/pinhole_camera.jpeg)
