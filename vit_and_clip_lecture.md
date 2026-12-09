@@ -26,7 +26,11 @@
 
 | **4** | **Lecture 16: Vision and Language** | Deep dive into **CLIP**, contrastive learning, zero-shot transfer, and how vision encoders plug into LLMs (e.g., LLaVA, Flamingo). |
 
-> **Supplementary Option:** **MIT 6.S191 (Introduction to Deep Learning)** on YouTube also offers concise, high-level visual lectures on Transformers and multimodal architectures if you want a faster refresher.
+> Core idea of vision transformers: separate picture into patches
+
+![image](images/vision_transformers.png)
+
+
 
 ---
 
