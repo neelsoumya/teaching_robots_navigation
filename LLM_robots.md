@@ -326,6 +326,58 @@ The table below lists the 11 tasks included in the high-level locomotion composi
 
 - 🤔❓Can we use vision LLMs to detect landmarks and self localise?
 
+
+# How Visual LLM-Guided Navigation Works (Explained Simply)
+
+Imagine you're blindfolded in a new house, and you have a really smart friend on the phone who can see through a camera on your head.
+
+1. **The camera looks.** A robot (or you) has a camera. It takes a picture of what's in front of it: a hallway, a door, a chair.
+
+2. **The "eyes" turn the picture into words.** A special part of the AI, called a vision model, looks at the picture and understands it. It's like saying, "I see a hallway, a red door on the left, and a table ahead."
+
+3. **The big language brain thinks.** The LLM (the same kind of AI that chats with you) gets those words plus the goal: "Go to the kitchen." It reasons like a person would: "Kitchens are usually near the dining room. I don't see food here. Let's try the door on the left."
+
+4. **It picks a small action.** The LLM says something simple like "turn left, then walk forward." It never has to do everything at once, just the next step.
+
+5. **The robot moves, then looks again.** The wheels or legs do the action. Then the camera takes a new picture, and the loop starts over:
+
+   *look → understand → think → move → look again*
+
+6. **It stops when it arrives.** When the picture shows a fridge and a stove, the brain says, "Aha, this is the kitchen. Done!"
+
+So it's a little like playing "hot and cold": the robot keeps looking, guessing which way is best, taking a step, and checking whether it got closer.
+
+_Concept_ 🧩 🚀💡🔑🔐 The funny part is that the LLM was never trained to drive. It just knows a lot about how the world works (kitchens have fridges, bathrooms have sinks), and that common sense helps it decide where to go.
+
+
+## Deep dive into LLM guided navigation (using CLIP)
+
+# VLM vs. CLIP for Navigation (Explained Simply)
+
+Yes, they're different. The main difference is how the "eyes" talk to the "brain."
+
+**The VLM way (what I described before):** The eyes *describe* the picture in words. "I see a hallway and a red door." The language brain reads that description and decides what to do. It's like a friend on the phone who tells you what they see.
+
+**The CLIP way:** CLIP can't describe anything. All it can do is answer one question: *"How well does this picture match this phrase?"* It gives a score. It's like a friend who only says "warmer" or "colder."
+
+## The CLIP loop
+
+1. The LLM thinks of what to look for. "To find the kitchen, look for a fridge, a stove, a sink."
+2. The robot looks around and takes several pictures.
+3. CLIP scores each picture against those phrases. "Photo of a fridge": 0.8 for the left door, 0.2 for the right door.
+4. The robot walks toward the highest score.
+5. Repeat until the score is high enough to say "we're here."
+
+## Why use one over the other?
+
+- **CLIP** is fast, cheap, and good at "does this look like X?" It's weak at reasoning, counting, or understanding left versus right and relationships between objects.
+- **A VLM** is slower and more expensive, but it can reason about the scene ("the door is behind the chair, so go around").
+
+
+## Combining vision language action models and CLIP
+
+Many real systems combine vision language action models and simpler models such as _CLIP_ (see below). The LLM plans in words, CLIP does the quick matching of pictures to words, and a regular navigation system handles the actual driving. Examples are LM-Nav, which uses an LLM to pull landmarks out of instructions and CLIP to find them, and CLIP on Wheels.
+
 - [📝 Paper to read](https://personalpages.surrey.ac.uk/w.wang/papers/Yuan%20et%20al_TMM_2025.pdf)
 
 - some key plots from the paper above
