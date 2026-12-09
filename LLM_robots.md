@@ -414,6 +414,7 @@ Many real systems combine vision language action models and simpler models such 
 
 - [`saa_dgl_gps_vision_fusion.ipynb`](https://github.com/neelsoumya/teaching_robots_navigation/blob/main/practicals/saa_dgl_gps_vision_fusion.ipynb)
 
+- [🛠️🎮 _CLIP_ with navigation demo please 🙏 play around Practical](https://github.com/neelsoumya/teaching_robots_navigation/blob/main/practicals/clip_navigation_demo.ipynb) 
 
 
 ## Benchmarks for VLAs
