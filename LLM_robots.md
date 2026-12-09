@@ -379,7 +379,9 @@ VLM is different to CLIP. The main difference is how the "eyes" talk to the "bra
 
 ![image](images/clip_robot.jpeg)
 
-- [🛠️🎮 demo please 🙏 play around Practical](practicals/clip_navigation_demo.ipynb) 
+- [🛠️🎮 demo please 🙏 play around Practical](https://github.com/neelsoumya/teaching_robots_navigation/blob/main/practicals/clip_navigation_demo.ipynb) 
+
+
 
 ## Combining vision language action models and CLIP
 
