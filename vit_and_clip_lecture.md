@@ -22,7 +22,7 @@
 
 - [🛝 Slides](https://cs231n.stanford.edu/slides/2026/lecture_8.pdf)
 
-- [📹 video Stanford CS231n Vision Transformers](https://www.youtube.com/watch?v=RQowiOF_FvQ)
+- [📹 video Stanford CS231n Vision Transformers](https://youtu.be/RQowiOF_FvQ?si=kCRox4AdfVVh0MFD&t=3882)
 
 | **4** | **Lecture 16: Vision and Language** | Deep dive into **CLIP**, contrastive learning, zero-shot transfer, and how vision encoders plug into LLMs (e.g., LLaVA, Flamingo). |
 
