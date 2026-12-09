@@ -375,6 +375,10 @@ VLM is different to CLIP. The main difference is how the "eyes" talk to the "bra
 - **A VLM** is slower and more expensive, but it can reason about the scene ("the door is behind the chair, so go around").
 
 
+- ⚠️ _NOTE_ Real systems combine CLIP scores with a map and a path planner (for example LM-Nav and CLIP on Wheels).
+
+![image](images/clip_robot.jpeg)
+
 ## Combining vision language action models and CLIP
 
 Many real systems combine vision language action models and simpler models such as _CLIP_ (see below). The LLM plans in words, CLIP does the quick matching of pictures to words, and a regular navigation system handles the actual driving. Examples are LM-Nav, which uses an LLM to pull landmarks out of instructions and CLIP to find them, and CLIP on Wheels.
