@@ -417,6 +417,19 @@ Many real systems combine vision language action models and simpler models such 
 - [🛠️🎮 _CLIP_ with navigation demo please 🙏 play around Practical](https://github.com/neelsoumya/teaching_robots_navigation/blob/main/practicals/clip_navigation_demo.ipynb) 
 
 
+## Vision transformers
+
+- [intro to transformers](https://neelsoumya.github.io/teaching_llm_applications/materials/transformers.html)
+
+- [🛝 Slides](https://cs231n.stanford.edu/slides/2026/lecture_8.pdf)
+
+- [📹 video Stanford CS231n Vision Transformers](https://youtu.be/RQowiOF_FvQ?si=kCRox4AdfVVh0MFD&t=3882)
+
+> Core idea of vision transformers: separate picture into patches
+
+![image](images/vision_transformers.png)
+
+
 ## Benchmarks for VLAs
 
 - [🤗 Libero environment for spatial datasets](https://huggingface.co/docs/lerobot/en/libero)
