@@ -8,17 +8,22 @@
 - [CLIP Stanford course video](https://youtu.be/mQOK0Mfyrkk?si=eMlJNLYtBB4JhPc0)
 
 
-## 1. Recommended YouTube Study Path (Stanford CS231n — Spring 2025)
+## 1. Material (Stanford CS231n — Spring 2025)
 
-The single best university resource for preparing this lecture is **Stanford CS231n (Spring 2025): Deep Learning for Computer Vision**, available for free on the **Stanford Online** YouTube channel. It directly covers the exact progression from vision fundamentals and video architectures to Vision Transformers, CLIP, and Multimodal LLMs (like LLaVA).
+**Stanford CS231n (Spring 2025): Deep Learning for Computer Vision**, available for free on the **Stanford Online** YouTube channel. It directly covers the exact progression from vision fundamentals and video architectures to Vision Transformers, CLIP, and Multimodal LLMs (like LLaVA).
 
-Watch these specific lectures on the **Stanford Online** YouTube channel in order to build your foundation:
+- specific lectures on the **Stanford Online** YouTube channel in order to build your foundation:
 
 | Order | Lecture | Why It Fits Your Prep |
 | :--- | :--- | :--- |
 | **1** | **Lecture 5 & 6: CNNs & CNN Architectures** | Establishes spatial inductive biases (translation equivariance, local receptive fields) so you can contrast *why* Transformers throw them away. |
 | **2** | **Lecture 10: Video Understanding** | Covers the basics of video models first: clip sampling, early vs. late fusion, 3D convolutions (C3D/I3D), two-stream networks, and how temporal dimensions blow up compute. |
 | **3** | **Lecture 8: Attention and Transformers** | Walks through self-attention and transitions directly into **Vision Transformers (ViT)**—treating image patches as tokens. |
+
+- [🛝 Slides](https://cs231n.stanford.edu/slides/2026/lecture_8.pdf)
+
+- [📹 video Stanford CS231n Vision Transformers](https://www.youtube.com/watch?v=RQowiOF_FvQ)
+
 | **4** | **Lecture 16: Vision and Language** | Deep dive into **CLIP**, contrastive learning, zero-shot transfer, and how vision encoders plug into LLMs (e.g., LLaVA, Flamingo). |
 
 > **Supplementary Option:** **MIT 6.S191 (Introduction to Deep Learning)** on YouTube also offers concise, high-level visual lectures on Transformers and multimodal architectures if you want a faster refresher.
