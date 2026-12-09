@@ -326,6 +326,7 @@ The table below lists the 11 tasks included in the high-level locomotion composi
 
 - 🤔❓Can we use vision LLMs to detect landmarks and self localise?
 
+- 🤔❓ where in the diagram would we introduce them?
 
 # How Visual LLM-Guided Navigation Works (Explained Simply)
 
@@ -347,14 +348,14 @@ Imagine you're blindfolded in a new house, and you have a really smart friend on
 
 So it's a little like playing "hot and cold": the robot keeps looking, guessing which way is best, taking a step, and checking whether it got closer.
 
-_Concept_ 🧩 🚀💡🔑🔐 The funny part is that the LLM was never trained to drive. It just knows a lot about how the world works (kitchens have fridges, bathrooms have sinks), and that common sense helps it decide where to go.
+_Concept_ 🧩 🚀💡🔑🔐 The interesting part is that the LLM was never trained to drive. It just knows a lot about how the world works (kitchens have fridges, bathrooms have sinks), and that common sense helps it decide where to go.
 
 
 ## Deep dive into LLM guided navigation (using CLIP)
 
 # VLM vs. CLIP for Navigation (Explained Simply)
 
-Yes, they're different. The main difference is how the "eyes" talk to the "brain."
+VLM is different to CLIP. The main difference is how the "eyes" talk to the "brain."
 
 **The VLM way (what I described before):** The eyes *describe* the picture in words. "I see a hallway and a red door." The language brain reads that description and decides what to do. It's like a friend on the phone who tells you what they see.
 
