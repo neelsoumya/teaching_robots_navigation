@@ -125,6 +125,9 @@ _Concept_ 🧩 🚀💡🔑🔐 The interesting part is that the LLM was never t
 
 ## Deep dive into LLM guided navigation (using CLIP)
 
+- Introduction to [_CLIP_](vit_and_clip_lecture.md)
+
+
 # VLM vs. CLIP for Navigation (Explained Simply)
 
 VLM is different to CLIP. The main difference is how the "eyes" talk to the "brain."
