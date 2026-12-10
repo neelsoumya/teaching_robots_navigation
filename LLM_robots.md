@@ -11,6 +11,8 @@
 
 - The mirror test of _intelligence_ and _consciousness_
 
+- [Some animals (such as _fish_) can recognize themselves in a mirror!](https://www.youtube.com/shorts/7XWDRndwYUA)
+
 - [Giving claude a body](https://www.youtube.com/watch?v=zrvFgxxDrIU)
 - [Takesha Ikegami paper on robotics with LLMs and mirror test](https://arxiv.org/abs/2406.11420)
 
