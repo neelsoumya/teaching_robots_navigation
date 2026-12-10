@@ -77,6 +77,131 @@
 
 
 
+## Introduction to AI
+
+- [Backprop](https://teaching-neural-network-animation.streamlit.app/)
+- [intro to AI](https://neelsoumya.github.io/winter_school_AI/)
+- [Transformers](https://neelsoumya.github.io/teaching_llm_applications/materials/week01_intro_and_history.html#part-2-the-deep-learning-revolution-15-mins) 
+- [More transformers](https://neelsoumya.github.io/teaching_llm_applications/materials/transformers.html)
+- [Accelerate resources on LLMs](https://docs.science.ai.cam.ac.uk/large-language-models/)
+
+
+## Vision LLMs/VLMs and back to navigation
+
+- _Recap_ diagram for architecture of robot navigation
+
+- this is how we navigated and self localized without modern AI
+
+![image](images/navigation_diagram_v2.png)
+
+- 🤔❓Can we use vision LLMs to detect landmarks and self localise?
+
+- 🤔❓ where in the diagram would we introduce them?
+
+# How Visual LLM-Guided Navigation Works (Explained Simply)
+
+Imagine you're blindfolded in a new house, and you have a really smart friend on the phone who can see through a camera on your head.
+
+1. **The camera looks.** A robot (or you) has a camera. It takes a picture of what's in front of it: a hallway, a door, a chair.
+
+2. **The "eyes" turn the picture into words.** A special part of the AI, called a vision model, looks at the picture and understands it. It's like saying, "I see a hallway, a red door on the left, and a table ahead."
+
+3. **The big language brain thinks.** The LLM (the same kind of AI that chats with you) gets those words plus the goal: "Go to the kitchen." It reasons like a person would: "Kitchens are usually near the dining room. I don't see food here. Let's try the door on the left."
+
+4. **It picks a small action.** The LLM says something simple like "turn left, then walk forward." It never has to do everything at once, just the next step.
+
+5. **The robot moves, then looks again.** The wheels or legs do the action. Then the camera takes a new picture, and the loop starts over:
+
+   *look → understand → think → move → look again*
+
+6. **It stops when it arrives.** When the picture shows a fridge and a stove, the brain says, "Aha, this is the kitchen. Done!"
+
+So it's a little like playing "hot and cold": the robot keeps looking, guessing which way is best, taking a step, and checking whether it got closer.
+
+_Concept_ 🧩 🚀💡🔑🔐 The interesting part is that the LLM was never trained to drive. It just knows a lot about how the world works (kitchens have fridges, bathrooms have sinks), and that common sense helps it decide where to go.
+
+
+## Deep dive into LLM guided navigation (using CLIP)
+
+# VLM vs. CLIP for Navigation (Explained Simply)
+
+VLM is different to CLIP. The main difference is how the "eyes" talk to the "brain."
+
+**The VLM way (what I described before):** The eyes *describe* the picture in words. "I see a hallway and a red door." The language brain reads that description and decides what to do. It's like a friend on the phone who tells you what they see.
+
+**The CLIP way:** CLIP can't describe anything. All it can do is answer one question: *"How well does this picture match this phrase?"* It gives a score. It's like a friend who only says "warmer" or "colder."
+
+## The CLIP loop
+
+1. The LLM thinks of what to look for. "To find the kitchen, look for a fridge, a stove, a sink."
+2. The robot looks around and takes several pictures.
+3. CLIP scores each picture against those phrases. "Photo of a fridge": 0.8 for the left door, 0.2 for the right door.
+4. The robot walks toward the highest score.
+5. Repeat until the score is high enough to say "we're here."
+
+## Why use one over the other?
+
+- **CLIP** is fast, cheap, and good at "does this look like X?" It's weak at reasoning, counting, or understanding left versus right and relationships between objects.
+- **A VLM** is slower and more expensive, but it can reason about the scene ("the door is behind the chair, so go around").
+
+
+- ⚠️ _NOTE_ Real systems combine CLIP scores with a map and a path planner (for example LM-Nav and CLIP on Wheels).
+
+![image](images/clip_robot.jpeg)
+
+- [🛠️🎮 demo please 🙏 play around Practical](https://github.com/neelsoumya/teaching_robots_navigation/blob/main/practicals/clip_navigation_demo.ipynb) 
+
+
+
+## Combining vision language action models and CLIP
+
+Many real systems combine vision language action models and simpler models such as _CLIP_ (see below). The LLM plans in words, CLIP does the quick matching of pictures to words, and a regular navigation system handles the actual driving. Examples are LM-Nav, which uses an LLM to pull landmarks out of instructions and CLIP to find them, and CLIP on Wheels.
+
+- [📝 Paper to read](https://personalpages.surrey.ac.uk/w.wang/papers/Yuan%20et%20al_TMM_2025.pdf)
+
+- some key plots from the paper above
+
+![image](images/vlms_1.png)
+
+![image](images/vlms_2.png)
+
+
+- [Vision LLMs/VLMs to self localize](vision_llms_for_drone_landmark_detection_self_localization.md)
+
+- [🛠️🎮 demo please 🙏 play around](VLM_as_noisy_landmark_sensor.html)
+
+- 🎮 Practical
+
+- see [`saa_dgl_attribute_extraction.ipynb`](https://github.com/neelsoumya/teaching_robots_navigation/blob/main/practicals/saa_dgl_attribute_extraction.ipynb)
+
+- use images in [`practicals/saa_dgl_synthetic_images`](https://github.com/neelsoumya/teaching_robots_navigation/tree/main/practicals/saa_dgl_synthetic_images/gallery)
+
+- Introduction to [_CLIP_](vit_and_clip_lecture.md)
+
+- see [`saa_dgl_drone_navigation.ipynb`](https://github.com/neelsoumya/teaching_robots_navigation/blob/main/practicals/saa_dgl_drone_navigation.ipynb)
+
+- fuse GPS and 📸 camera
+
+- [`saa_dgl_gps_vision_fusion.ipynb`](https://github.com/neelsoumya/teaching_robots_navigation/blob/main/practicals/saa_dgl_gps_vision_fusion.ipynb)
+
+- [🛠️🎮 _CLIP_ with navigation demo please 🙏 play around Practical](https://github.com/neelsoumya/teaching_robots_navigation/blob/main/practicals/clip_navigation_demo.ipynb) 
+
+
+## Vision transformers
+
+- [intro to transformers](https://neelsoumya.github.io/teaching_llm_applications/materials/transformers.html)
+
+- [🛝 Slides](https://cs231n.stanford.edu/slides/2026/lecture_8.pdf)
+
+- [📹 video Stanford CS231n Vision Transformers](https://youtu.be/RQowiOF_FvQ?si=kCRox4AdfVVh0MFD&t=3882)
+
+> 💡 Core idea of vision transformers: separate picture into patches
+
+![image](images/vision_transformers.png)
+
+
+
+
 ## Vision Language Action (VLA) models
 
 - [VLA models](https://arxiv.org/pdf/2505.04769)
@@ -305,129 +430,6 @@ The table below lists the 11 tasks included in the high-level locomotion composi
 
 ![image](images/Embodied_AI_Models_and_Challenges.png)
 
-
-
-## Introduction to AI
-
-- [Backprop](https://teaching-neural-network-animation.streamlit.app/)
-- [intro to AI](https://neelsoumya.github.io/winter_school_AI/)
-- [Transformers](https://neelsoumya.github.io/teaching_llm_applications/materials/week01_intro_and_history.html#part-2-the-deep-learning-revolution-15-mins) 
-- [More transformers](https://neelsoumya.github.io/teaching_llm_applications/materials/transformers.html)
-- [Accelerate resources on LLMs](https://docs.science.ai.cam.ac.uk/large-language-models/)
-
-
-## Vision LLMs/VLMs and back to navigation
-
-- _Recap_ diagram for architecture of robot navigation
-
-- this is how we navigated and self localized without modern AI
-
-![image](images/navigation_diagram_v2.png)
-
-- 🤔❓Can we use vision LLMs to detect landmarks and self localise?
-
-- 🤔❓ where in the diagram would we introduce them?
-
-# How Visual LLM-Guided Navigation Works (Explained Simply)
-
-Imagine you're blindfolded in a new house, and you have a really smart friend on the phone who can see through a camera on your head.
-
-1. **The camera looks.** A robot (or you) has a camera. It takes a picture of what's in front of it: a hallway, a door, a chair.
-
-2. **The "eyes" turn the picture into words.** A special part of the AI, called a vision model, looks at the picture and understands it. It's like saying, "I see a hallway, a red door on the left, and a table ahead."
-
-3. **The big language brain thinks.** The LLM (the same kind of AI that chats with you) gets those words plus the goal: "Go to the kitchen." It reasons like a person would: "Kitchens are usually near the dining room. I don't see food here. Let's try the door on the left."
-
-4. **It picks a small action.** The LLM says something simple like "turn left, then walk forward." It never has to do everything at once, just the next step.
-
-5. **The robot moves, then looks again.** The wheels or legs do the action. Then the camera takes a new picture, and the loop starts over:
-
-   *look → understand → think → move → look again*
-
-6. **It stops when it arrives.** When the picture shows a fridge and a stove, the brain says, "Aha, this is the kitchen. Done!"
-
-So it's a little like playing "hot and cold": the robot keeps looking, guessing which way is best, taking a step, and checking whether it got closer.
-
-_Concept_ 🧩 🚀💡🔑🔐 The interesting part is that the LLM was never trained to drive. It just knows a lot about how the world works (kitchens have fridges, bathrooms have sinks), and that common sense helps it decide where to go.
-
-
-## Deep dive into LLM guided navigation (using CLIP)
-
-# VLM vs. CLIP for Navigation (Explained Simply)
-
-VLM is different to CLIP. The main difference is how the "eyes" talk to the "brain."
-
-**The VLM way (what I described before):** The eyes *describe* the picture in words. "I see a hallway and a red door." The language brain reads that description and decides what to do. It's like a friend on the phone who tells you what they see.
-
-**The CLIP way:** CLIP can't describe anything. All it can do is answer one question: *"How well does this picture match this phrase?"* It gives a score. It's like a friend who only says "warmer" or "colder."
-
-## The CLIP loop
-
-1. The LLM thinks of what to look for. "To find the kitchen, look for a fridge, a stove, a sink."
-2. The robot looks around and takes several pictures.
-3. CLIP scores each picture against those phrases. "Photo of a fridge": 0.8 for the left door, 0.2 for the right door.
-4. The robot walks toward the highest score.
-5. Repeat until the score is high enough to say "we're here."
-
-## Why use one over the other?
-
-- **CLIP** is fast, cheap, and good at "does this look like X?" It's weak at reasoning, counting, or understanding left versus right and relationships between objects.
-- **A VLM** is slower and more expensive, but it can reason about the scene ("the door is behind the chair, so go around").
-
-
-- ⚠️ _NOTE_ Real systems combine CLIP scores with a map and a path planner (for example LM-Nav and CLIP on Wheels).
-
-![image](images/clip_robot.jpeg)
-
-- [🛠️🎮 demo please 🙏 play around Practical](https://github.com/neelsoumya/teaching_robots_navigation/blob/main/practicals/clip_navigation_demo.ipynb) 
-
-
-
-## Combining vision language action models and CLIP
-
-Many real systems combine vision language action models and simpler models such as _CLIP_ (see below). The LLM plans in words, CLIP does the quick matching of pictures to words, and a regular navigation system handles the actual driving. Examples are LM-Nav, which uses an LLM to pull landmarks out of instructions and CLIP to find them, and CLIP on Wheels.
-
-- [📝 Paper to read](https://personalpages.surrey.ac.uk/w.wang/papers/Yuan%20et%20al_TMM_2025.pdf)
-
-- some key plots from the paper above
-
-![image](images/vlms_1.png)
-
-![image](images/vlms_2.png)
-
-
-- [Vision LLMs/VLMs to self localize](vision_llms_for_drone_landmark_detection_self_localization.md)
-
-- [🛠️🎮 demo please 🙏 play around](VLM_as_noisy_landmark_sensor.html)
-
-- 🎮 Practical
-
-- see [`saa_dgl_attribute_extraction.ipynb`](https://github.com/neelsoumya/teaching_robots_navigation/blob/main/practicals/saa_dgl_attribute_extraction.ipynb)
-
-- use images in [`practicals/saa_dgl_synthetic_images`](https://github.com/neelsoumya/teaching_robots_navigation/tree/main/practicals/saa_dgl_synthetic_images/gallery)
-
-- Introduction to [_CLIP_](vit_and_clip_lecture.md)
-
-- see [`saa_dgl_drone_navigation.ipynb`](https://github.com/neelsoumya/teaching_robots_navigation/blob/main/practicals/saa_dgl_drone_navigation.ipynb)
-
-- fuse GPS and 📸 camera
-
-- [`saa_dgl_gps_vision_fusion.ipynb`](https://github.com/neelsoumya/teaching_robots_navigation/blob/main/practicals/saa_dgl_gps_vision_fusion.ipynb)
-
-- [🛠️🎮 _CLIP_ with navigation demo please 🙏 play around Practical](https://github.com/neelsoumya/teaching_robots_navigation/blob/main/practicals/clip_navigation_demo.ipynb) 
-
-
-## Vision transformers
-
-- [intro to transformers](https://neelsoumya.github.io/teaching_llm_applications/materials/transformers.html)
-
-- [🛝 Slides](https://cs231n.stanford.edu/slides/2026/lecture_8.pdf)
-
-- [📹 video Stanford CS231n Vision Transformers](https://youtu.be/RQowiOF_FvQ?si=kCRox4AdfVVh0MFD&t=3882)
-
-> Core idea of vision transformers: separate picture into patches
-
-![image](images/vision_transformers.png)
 
 
 ## Benchmarks for VLAs
