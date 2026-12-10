@@ -324,6 +324,10 @@ _Concept_ 🧩 🚀 Link to the [Bitter Lesson by Sutton](https://www.cs.utexas.
 
 Perhaps human intelligence is not defined by an exclusive set of computational capabilities, but by the particular constraints, embodiment, social context and evolutionary history within which those capabilities developed. The challenge, therefore, is not simply to establish whether machines can outperform humans, but to understand what kinds of competence emerge through scaling, which aspects of intelligence remain difficult to reproduce, and whether performance at scale necessarily implies a corresponding depth of understanding.
 
+
+> if everything can be learnt with huge amounts of data (navigation, science, driving), are humans not that special?
+
+
 ## Back to robotics
 
 >Leverage all kinds of data
